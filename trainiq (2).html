@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#050508">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TrainIQ">
+<title>TrainIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #050508;
+  --bg1:      #0c0c12;
+  --bg2:      #12121a;
+  --bg3:      #1a1a26;
+  --bg4:      #22222e;
+  --bg5:      #2a2a3a;
+  --line:     #ffffff0f;
+  --line2:    #ffffff18;
+  --accent:   #00f5c4;
+  --accent2:  #7c6cff;
+  --accent3:  #ff6b6b;
+  --accent4:  #ffd93d;
+  --text:     #eeeef5;
+  --text2:    #8888aa;
+  --text3:    #44445a;
+  --r:        16px;
+  --r2:       12px;
+  --fd: 'Rajdhani', sans-serif;
+  --fm: 'IBM Plex Mono', monospace;
+  --fb: 'Outfit', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--fb);overflow:hidden;-webkit-font-smoothing:antialiased}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2000;transition:opacity .6s}
+.splash-logo{font-family:var(--fd);font-size:64px;font-weight:700;letter-spacing:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.splash-tag{color:var(--text2);font-size:11px;letter-spacing:4px;text-transform:uppercase;margin-top:6px;font-family:var(--fm)}
+.splash-bar{width:140px;height:1px;background:var(--bg3);margin-top:48px;overflow:hidden}
+.splash-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));animation:sfill 1.8s ease forwards}
+@keyframes sfill{from{width:0}to{width:100%}}
+
+/* ── SHELL ── */
+#app{display:none;flex-direction:column;height:100vh}
+#app.show{display:flex}
+.header{padding:16px 20px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--bg);border-bottom:1px solid var(--line)}
+.header-logo{font-family:var(--fd);font-size:22px;font-weight:700;letter-spacing:3px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hbtn{width:36px;height:36px;border-radius:10px;background:var(--bg2);border:1px solid var(--line2);color:var(--text2);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── NAV ── */
+.nav{display:flex;background:var(--bg1);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);flex-shrink:0}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0;border:none;background:none;color:var(--text3);cursor:pointer;font-family:var(--fb);font-size:10px;letter-spacing:.3px;transition:color .2s;gap:3px}
+.ni svg{width:20px;height:20px}
+.ni.on{color:var(--accent)}
+
+/* ── PAGES ── */
+.page{display:none;height:100%}.page.on{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+.card-accent{border-color:rgba(0,245,196,.2)}
+
+/* ── SECTION TITLE ── */
+.stitle{font-family:var(--fd);font-size:13px;font-weight:600;letter-spacing:3px;color:var(--text2);text-transform:uppercase;padding:18px 20px 8px}
+
+/* ── DASHBOARD ── */
+.hero{margin:14px 16px 0;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);padding:20px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(0,245,196,.08),transparent 70%);pointer-events:none}
+.hero-date{font-family:var(--fm);font-size:11px;color:var(--text2);letter-spacing:1px}
+.hero-title{font-family:var(--fd);font-size:36px;font-weight:700;letter-spacing:1px;margin:4px 0 2px;color:var(--text)}
+.hero-sub{font-size:13px;color:var(--text2)}
+.hero-sub span{color:var(--accent);font-weight:600}
+.start-btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#050508;border:none;border-radius:12px;padding:13px 22px;font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;margin-top:16px;transition:transform .15s,opacity .15s}
+.start-btn:active{transform:scale(.97);opacity:.9}
+.start-btn.ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--line2)}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 16px}
+.sbox{background:var(--bg2);border:1px solid var(--line2);border-radius:14px;padding:14px 10px;text-align:center}
+.sbox-val{font-family:var(--fd);font-size:28px;font-weight:700;color:var(--accent)}
+.sbox-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+.week-row{display:flex;gap:7px;padding:0 16px 4px;overflow-x:auto}
+.week-row::-webkit-scrollbar{display:none}
+.wchip{flex-shrink:0;width:52px;text-align:center;padding:10px 4px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px;cursor:pointer}
+.wchip .dn{font-family:var(--fd);font-size:22px;font-weight:700;color:var(--text);margin:3px 0}
+.wchip.today{border-color:var(--accent);background:rgba(0,245,196,.06)}
+.wchip.today .dn{color:var(--accent)}
+.wchip.trained{border-color:var(--bg3);opacity:.5}
+.wchip.trained .dn{text-decoration:line-through;color:var(--text3)}
+
+/* motivasyon kartı */
+.motiv-card{
+  margin:0 16px 4px;
+  background:linear-gradient(135deg,rgba(124,108,255,.13),rgba(0,245,196,.07));
+  border:1px solid rgba(124,108,255,.22);
+  border-radius:var(--r);
+  padding:16px 18px;
+  position:relative;
+  overflow:hidden;
+}
+.motiv-card::before{
+  content:'\201C';
+  position:absolute;
+  top:-10px;right:14px;
+  font-size:90px;
+  color:rgba(124,108,255,.12);
+  font-family:Georgia,serif;
+  line-height:1;
+  pointer-events:none;
+}
+.motiv-quote{
+  font-size:14px;
+  color:var(--text);
+  line-height:1.65;
+  font-style:italic;
+  margin-bottom:8px;
+}
+.motiv-author{
+  font-family:var(--fm);
+  font-size:10px;
+  letter-spacing:1.5px;
+  color:var(--accent2);
+  text-transform:uppercase;
+}
+.motiv-day-badge{
+  position:absolute;
+  top:12px;right:14px;
+  font-family:var(--fm);
+  font-size:9px;
+  letter-spacing:1px;
+  color:var(--accent);
+  background:rgba(0,245,196,.1);
+  padding:2px 8px;
+  border-radius:20px;
+  border:1px solid rgba(0,245,196,.2);
+}
+
+/* intelligence alert */
+.intel-card{margin:0 16px;background:linear-gradient(135deg,rgba(124,108,255,.12),rgba(0,245,196,.06));border:1px solid rgba(124,108,255,.25);border-radius:var(--r);padding:16px}
+.intel-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.intel-badge{font-family:var(--fm);font-size:9px;letter-spacing:2px;color:var(--accent2);background:rgba(124,108,255,.15);padding:3px 8px;border-radius:20px}
+.intel-item{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;padding:10px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid var(--line)}
+.intel-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px}
+.intel-dot.warn{background:var(--accent4)}
+.intel-dot.alert{background:var(--accent3)}
+.intel-text{font-size:13px;color:var(--text);line-height:1.5}
+.intel-text b{color:var(--accent);font-weight:500}
+
+/* recent */
+.log-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.log-icon{width:40px;height:40px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.log-info{flex:1}
+.log-name{font-size:14px;font-weight:500}
+.log-meta{font-size:11px;color:var(--text2);margin-top:2px;font-family:var(--fm)}
+.log-vol{font-family:var(--fd);font-size:16px;font-weight:700;color:var(--accent2)}
+
+/* ── PROGRAMS ── */
+.prog-card{margin:0 16px 12px;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:border-color .2s}
+.prog-card.active{border-color:rgba(0,245,196,.35)}
+.pch{padding:16px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line)}
+.pc-title{font-family:var(--fd);font-size:24px;font-weight:700;letter-spacing:1px}
+.pbadge{font-size:10px;padding:3px 9px;border-radius:20px;font-family:var(--fm);letter-spacing:.5px}
+.pbadge.on{background:rgba(0,245,196,.12);color:var(--accent);border:1px solid rgba(0,245,196,.25)}
+.pbadge.off{background:var(--bg3);color:var(--text3);border:1px solid var(--line)}
+.pcm{padding:12px 16px;display:flex;gap:16px;flex-wrap:wrap}
+.pcm-item{font-size:12px;color:var(--text2)}
+.pcm-item span{color:var(--text);font-weight:500}
+.pdp{display:flex;gap:5px;padding:0 16px 14px;flex-wrap:wrap}
+.pdchip{font-size:10px;padding:3px 10px;border-radius:20px;background:var(--bg3);color:var(--text3);border:1px solid var(--line);font-family:var(--fm)}
+.pdchip.has{background:rgba(0,245,196,.08);color:var(--accent);border-color:rgba(0,245,196,.2)}
+
+.fab{position:fixed;bottom:76px;right:18px;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#050508;border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,245,196,.3);z-index:100;transition:transform .2s}
+.fab:active{transform:scale(.92)}
+
+/* ── EXERCISE LIB ── */
+.search-wrap{margin:10px 16px;position:relative}
+.search-wrap input{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:11px 14px 11px 42px;color:var(--text);font-family:var(--fb);font-size:14px;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:var(--text3)}
+.search-wrap .si{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:15px}
+.fchips{display:flex;gap:7px;padding:0 16px 10px;overflow-x:auto}
+.fchips::-webkit-scrollbar{display:none}
+.fchip{flex-shrink:0;padding:5px 13px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);color:var(--text2);font-size:11px;cursor:pointer;transition:all .2s;font-family:var(--fm);letter-spacing:.3px}
+.fchip.on{background:rgba(0,245,196,.1);border-color:rgba(0,245,196,.3);color:var(--accent)}
+.ex-list{padding:0 16px 100px}
+.ex-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:opacity .15s}
+.ex-item:active{opacity:.6}
+.ex-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:1px solid var(--line2)}
+.ex-info{flex:1}
+.ex-name{font-size:15px;font-weight:500}
+.ex-tags{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.etag{font-size:10px;padding:2px 7px;border-radius:8px;background:var(--bg3);color:var(--text2);font-family:var(--fm)}
+.etag.m{background:rgba(124,108,255,.12);color:var(--accent2)}
+.etag.d1{background:rgba(0,245,196,.08);color:var(--accent)}
+.etag.d2{background:rgba(255,217,61,.08);color:var(--accent4)}
+.etag.d3{background:rgba(255,107,107,.08);color:var(--accent3)}
+
+/* ── PROGRESS ── */
+.pr-tabs{display:flex;gap:0;margin:12px 16px;background:var(--bg2);border-radius:12px;padding:3px;border:1px solid var(--line)}
+.pr-tab{flex:1;padding:8px;border-radius:9px;border:none;background:none;color:var(--text2);font-family:var(--fb);font-size:12px;cursor:pointer;transition:all .2s;font-weight:500}
+.pr-tab.on{background:var(--bg4);color:var(--text)}
+
+.pr-select{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;color:var(--text);font-family:var(--fb);font-size:13px;outline:none;margin-bottom:8px;appearance:none}
+
+/* chart canvas */
+.chart-wrap{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);padding:16px;margin:0 16px 14px}
+.chart-title{font-family:var(--fd);font-size:14px;font-weight:600;letter-spacing:1px;color:var(--text2);margin-bottom:12px;text-transform:uppercase}
+canvas{width:100%!important;max-height:180px}
+
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 14px}
+.pr-box{background:var(--bg2);border:1px solid var(--line2);border-radius:14px;padding:14px}
+.pr-box-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;font-family:var(--fm)}
+.pr-box-val{font-family:var(--fd);font-size:26px;font-weight:700;color:var(--accent);margin-top:4px}
+.pr-box-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+.record-item{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+.ri-name{font-size:14px;font-weight:500}
+.ri-meta{font-size:11px;color:var(--text2);margin-top:2px;font-family:var(--fm)}
+.ri-pr{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--accent4)}
+.pr-crown{font-size:12px}
+
+/* ── PROFILE ── */
+.prof-hero{padding:24px 20px 16px;display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--line)}
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.prof-name{font-family:var(--fd);font-size:26px;font-weight:700;letter-spacing:1px}
+.prof-level{display:inline-block;font-family:var(--fm);font-size:10px;letter-spacing:2px;color:var(--accent2);background:rgba(124,108,255,.12);padding:2px 8px;border-radius:20px;margin-top:4px}
+.stat-strip{display:flex;gap:0;padding:14px 0;border-bottom:1px solid var(--line)}
+.ss-item{flex:1;text-align:center;border-right:1px solid var(--line)}
+.ss-item:last-child{border:none}
+.ss-val{font-family:var(--fd);font-size:24px;font-weight:700;color:var(--text)}
+.ss-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.3px}
+.menu-item{display:flex;align-items:center;gap:14px;padding:15px 20px;border-bottom:1px solid var(--line);cursor:pointer}
+.mi-icon{width:36px;height:36px;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid var(--line2)}
+.mi-label{flex:1;font-size:14px;font-weight:500}
+.mi-arrow{color:var(--text3)}
+
+/* ── MODALS ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .3s}
+.overlay.open{opacity:1;pointer-events:all}
+.sheet{width:100%;background:var(--bg1);border-radius:22px 22px 0 0;padding:20px;max-height:94vh;overflow-y:auto;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.3,1)}
+.overlay.open .sheet{transform:translateY(0)}
+.sheet::-webkit-scrollbar{display:none}
+.handle{width:38px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 20px}
+.mtitle{font-family:var(--fd);font-size:28px;font-weight:700;letter-spacing:1px}
+.msub{font-size:13px;color:var(--text2);margin-bottom:18px;margin-top:4px}
+
+.fl{margin-bottom:14px}
+.fl label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block;font-family:var(--fm)}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:11px 13px;color:var(--text);font-family:var(--fb);font-size:14px;outline:none;transition:border-color .2s;appearance:none}
+.fi:focus{border-color:var(--accent)}
+.fi::placeholder{color:var(--text3)}
+.btn{width:100%;background:var(--accent);color:#050508;border:none;border-radius:12px;padding:15px;font-family:var(--fb);font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s;margin-top:4px}
+.btn:active{opacity:.85}
+.btn.sec{background:var(--bg3);color:var(--text2);border:1px solid var(--line2);margin-top:8px}
+.btn.danger{background:rgba(255,107,107,.12);color:var(--accent3);border:1px solid rgba(255,107,107,.2)}
+
+/* day selector */
+.dsel{display:flex;gap:6px;flex-wrap:wrap}
+.dbtn{padding:7px 13px;border-radius:9px;background:var(--bg3);border:1px solid var(--line);color:var(--text2);font-size:12px;cursor:pointer;transition:all .2s;font-family:var(--fm)}
+.dbtn.on{background:rgba(0,245,196,.1);border-color:rgba(0,245,196,.3);color:var(--accent)}
+
+/* ex picker */
+.expicker{max-height:260px;overflow-y:auto;margin:8px 0}
+.expicker::-webkit-scrollbar{display:none}
+.ep-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;transition:background .15s}
+.ep-item.sel{background:rgba(0,245,196,.07)}
+.ep-check{width:20px;height:20px;border-radius:6px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .2s}
+.ep-item.sel .ep-check{background:var(--accent);border-color:var(--accent);color:#050508}
+
+/* ── WORKOUT SESSION ── */
+.ws-prog-bar-wrap{position:sticky;top:0;z-index:10;background:var(--bg1);padding:12px 0 10px;margin-bottom:6px}
+.ws-prog-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.ws-pct{font-family:var(--fd);font-size:32px;font-weight:700;color:var(--accent);line-height:1}
+.ws-frac{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--text);line-height:1}
+.ws-track{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.ws-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:3px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.ws-dots{display:flex;gap:4px;margin-top:7px}
+.ws-dot{flex:1;height:3px;border-radius:2px;background:var(--bg4);transition:background .3s}
+.ws-dot.done{background:var(--accent)}
+.ws-dot.cur{background:var(--accent2)}
+
+.ex-card{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);margin-bottom:12px;overflow:hidden;transition:border-color .3s}
+.ex-card.done{border-color:rgba(0,245,196,.3);background:rgba(0,245,196,.02)}
+.ec-head{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.ec-name{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.done-badge{font-family:var(--fm);font-size:9px;padding:2px 8px;border-radius:10px;background:rgba(0,245,196,.12);color:var(--accent);border:1px solid rgba(0,245,196,.2);letter-spacing:.5px}
+.ec-body{padding:12px 16px}
+.set-labels{display:grid;grid-template-columns:28px 1fr 1fr 34px;gap:8px;margin-bottom:6px}
+.slbl{font-size:10px;color:var(--text3);text-align:center;font-family:var(--fm);text-transform:uppercase;letter-spacing:.3px}
+.set-row{display:grid;grid-template-columns:28px 1fr 1fr 34px;gap:8px;align-items:center;margin-bottom:7px}
+.snum{font-size:12px;color:var(--text3);text-align:center;font-family:var(--fm)}
+.sinput{background:var(--bg3);border:1px solid var(--line2);border-radius:8px;padding:8px;color:var(--text);font-family:var(--fm);font-size:14px;text-align:center;outline:none;width:100%;transition:border-color .2s}
+.sinput:focus{border-color:var(--accent)}
+.sdone{width:30px;height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--bg3);color:var(--text3);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.sdone.on{background:rgba(0,245,196,.15);border-color:var(--accent);color:var(--accent)}
+.addset-btn{width:100%;background:var(--bg3);border:1px dashed var(--line2);border-radius:8px;padding:9px;color:var(--text2);font-size:12px;cursor:pointer;margin-top:4px;font-family:var(--fb)}
+.ex-complete-btn{width:100%;padding:12px;border-radius:10px;margin-top:10px;background:var(--bg3);border:1px dashed var(--line2);color:var(--text2);font-family:var(--fb);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.ex-complete-btn.on{background:rgba(0,245,196,.08);border-color:var(--accent);border-style:solid;color:var(--accent)}
+
+/* rest timer overlay */
+.rest-overlay{position:fixed;inset:0;background:rgba(5,5,8,.95);z-index:800;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.rest-overlay.show{opacity:1;pointer-events:all}
+.rest-label{font-family:var(--fm);font-size:12px;letter-spacing:3px;color:var(--text2);text-transform:uppercase;margin-bottom:16px}
+.rest-circle{width:160px;height:160px;position:relative;margin-bottom:20px}
+.rest-circle svg{transform:rotate(-90deg)}
+.rest-circle .bg-ring{fill:none;stroke:var(--bg3);stroke-width:6}
+.rest-circle .prog-ring{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.rest-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:52px;font-weight:700;color:var(--text)}
+.rest-msg{font-size:14px;color:var(--text2);margin-bottom:24px}
+.rest-skip{background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px 28px;color:var(--text2);font-family:var(--fb);font-size:14px;cursor:pointer}
+
+/* active bar */
+.active-bar{position:fixed;bottom:74px;left:14px;right:14px;background:var(--accent);border-radius:14px;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;z-index:200;box-shadow:0 4px 24px rgba(0,245,196,.25);display:none}
+.ab-title{font-weight:600;color:#050508;font-size:13px}
+.ab-timer{font-family:var(--fd);font-size:22px;color:#050508}
+
+/* progression suggestion */
+.prog-sugg{background:linear-gradient(135deg,rgba(0,245,196,.06),rgba(124,108,255,.06));border:1px solid rgba(0,245,196,.15);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.ps-ex{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.ps-msg{font-size:12px;color:var(--text2);line-height:1.5}
+.ps-msg b{color:var(--accent)}
+
+/* toast */
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-70px);background:var(--bg3);border:1px solid var(--line2);border-radius:10px;padding:9px 18px;font-size:13px;z-index:2000;transition:transform .3s;white-space:nowrap;font-family:var(--fb)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:rgba(0,245,196,.3);color:var(--accent)}
+.toast.warn{border-color:rgba(255,217,61,.3);color:var(--accent4)}
+
+/* empty state */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center}
+.empty-ico{font-size:44px;margin-bottom:14px;opacity:.4}
+.empty-t{font-family:var(--fd);font-size:20px;color:var(--text2);letter-spacing:1px}
+.empty-d{font-size:13px;color:var(--text3);margin-top:6px;line-height:1.6}
+
+/* program detail */
+.day-block{margin:0 16px 12px;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+.db-head{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.db-day{font-family:var(--fd);font-size:18px;font-weight:700;letter-spacing:1px}
+.db-type{font-size:12px;color:var(--accent);font-family:var(--fm)}
+.db-exes{padding:10px 16px 14px}
+.db-ex{font-size:13px;color:var(--text2);padding:3px 0}
+.db-ex span{color:var(--text)}
+
+/* toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.tr-info{flex:1}.tr-title{font-size:14px;font-weight:500}.tr-desc{font-size:11px;color:var(--text2);margin-top:2px}
+.tswitch{width:44px;height:24px;border-radius:12px;background:var(--bg4);border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.tswitch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--text3);transition:all .2s}
+.tswitch.on{background:rgba(0,245,196,.25)}.tswitch.on::after{left:22px;background:var(--accent)}
+
+/* back btn */
+.back-btn{display:flex;align-items:center;gap:6px;background:none;border:none;color:var(--text2);font-family:var(--fb);font-size:13px;cursor:pointer;padding:12px 20px 4px}
+
+/* fatigue bar */
+.fatigue-bar-wrap{margin:0 16px 14px}
+.fb-label{display:flex;justify-content:space-between;margin-bottom:6px}
+.fb-muscle{font-size:13px;font-weight:500}
+.fb-pct{font-family:var(--fm);font-size:12px;color:var(--text2)}
+.fb-track{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.fb-fill{height:100%;border-radius:4px;transition:width .5s}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">TRAINIQ</div>
+  <div class="splash-tag">Train Smarter · Not Just Harder</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- REST TIMER -->
+<div class="rest-overlay" id="restOverlay">
+  <div class="rest-label">Dinlenme Süresi</div>
+  <div class="rest-circle">
+    <svg width="160" height="160" viewBox="0 0 160 160">
+      <circle class="bg-ring" cx="80" cy="80" r="70"/>
+      <circle class="prog-ring" id="restRing" cx="80" cy="80" r="70" stroke-dasharray="439.8" stroke-dashoffset="0"/>
+    </svg>
+    <div class="rest-num" id="restNum">90</div>
+  </div>
+  <div class="rest-msg" id="restMsg">Bir sonraki set için hazırlan</div>
+  <button class="rest-skip" onclick="skipRest()">Atla →</button>
+</div>
+
+<!-- ACTIVE BAR -->
+<div class="active-bar" id="activeBar" onclick="openActiveWorkout()">
+  <div>
+    <div class="ab-title" id="abTitle">Antrenman devam ediyor</div>
+    <div style="font-size:11px;color:#050508;opacity:.6;margin-top:1px">Devam etmek için dokun</div>
+  </div>
+  <div class="ab-timer" id="abTimer">00:00</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="header">
+    <div class="header-logo">TRAINIQ</div>
+    <div style="display:flex;gap:8px" id="headerActions">
+      <button class="hbtn" onclick="openNotif()">🔔</button>
+    </div>
+  </div>
+
+  <div class="scroll">
+
+    <!-- ░░ DASHBOARD ░░ -->
+    <div class="page on" id="pg-home">
+      <div class="hero">
+        <div class="hero-date" id="heroDate"></div>
+        <div class="hero-title" id="heroDay">Bugün</div>
+        <div class="hero-sub" id="heroSub">Aktif program seç</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+          <button class="start-btn" onclick="startTodayWorkout()">▶ Başlat</button>
+          <button class="start-btn ghost" onclick="goPage('pg-programs')">Program</button>
+        </div>
+      </div>
+
+      <div class="stitle">Bu Hafta</div>
+      <div class="week-row" id="weekRow"></div>
+
+      <!-- MOTİVASYON SÖZÜ -->
+      <div class="motiv-card" id="motivCard">
+        <div class="motiv-day-badge" id="motivBadge">GÜN 1</div>
+        <div class="motiv-quote" id="motivQuote">Yükleniyor...</div>
+        <div class="motiv-author" id="motivAuthor"></div>
+      </div>
+
+      <div class="stitle" style="padding-bottom:10px">İstatistik</div>
+      <div class="grid3" id="statsGrid">
+        <div class="sbox"><div class="sbox-val" id="st0">0</div><div class="sbox-lbl">Toplam</div></div>
+        <div class="sbox"><div class="sbox-val" id="st1">0</div><div class="sbox-lbl">Bu Hafta</div></div>
+        <div class="sbox"><div class="sbox-val" id="st2">0</div><div class="sbox-lbl">Seri 🔥</div></div>
+      </div>
+
+      <div class="stitle">Yapay Zeka Önerileri</div>
+      <div class="intel-card" id="intelCard">
+        <div class="intel-header"><div class="intel-badge">ADAPTIVE ENGINE</div></div>
+        <div id="intelItems"><div style="font-size:13px;color:var(--text2)">Antrenman geçmişin analiz ediliyor...</div></div>
+      </div>
+
+      <div class="stitle">Son Antrenmanlar</div>
+      <div style="padding:0 16px 100px" id="recentLogs"></div>
+    </div>
+
+    <!-- ░░ PROGRAMS ░░ -->
+    <div class="page" id="pg-programs">
+      <div style="padding-top:10px;padding-bottom:100px" id="progList"></div>
+    </div>
+
+    <!-- ░░ PROGRAM DETAIL ░░ -->
+    <div class="page" id="pg-prog-detail">
+      <button class="back-btn" onclick="goPage('pg-programs')">← Geri</button>
+      <div id="progDetailContent" style="padding-bottom:100px"></div>
+    </div>
+
+    <!-- ░░ EXERCISES ░░ -->
+    <div class="page" id="pg-exercises">
+      <div class="search-wrap">
+        <span class="si">🔍</span>
+        <input type="text" placeholder="Hareket ara..." id="exSearch" oninput="filterEx()">
+      </div>
+      <div class="fchips" id="exFilters"></div>
+      <div class="ex-list" id="exList"></div>
+    </div>
+
+    <!-- ░░ PROGRESS ░░ -->
+    <div class="page" id="pg-progress">
+      <div class="pr-tabs">
+        <button class="pr-tab on" onclick="prTab('progress',this)">Grafikler</button>
+        <button class="pr-tab" onclick="prTab('records',this)">Rekorlar</button>
+        <button class="pr-tab" onclick="prTab('fatigue',this)">Yorgunluk</button>
+      </div>
+
+      <!-- graphs -->
+      <div id="pv-progress">
+        <div style="padding:0 16px 8px">
+          <select class="pr-select" id="chartExSelect" onchange="renderCharts()">
+            <option value="">Hareket seç...</option>
+          </select>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Ağırlık Progresyonu (kg)</div>
+          <canvas id="weightChart" height="160"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-title">Hacim (kg × tekrar)</div>
+          <canvas id="volChart" height="160"></canvas>
+        </div>
+        <div class="pr-grid">
+          <div class="pr-box"><div class="pr-box-lbl">1RM Tahmini</div><div class="pr-box-val" id="pr1rm">—</div><div class="pr-box-sub">Epley formülü</div></div>
+          <div class="pr-box"><div class="pr-box-lbl">Max Ağırlık</div><div class="pr-box-val" id="prMaxW">—</div><div class="pr-box-sub">kg</div></div>
+          <div class="pr-box"><div class="pr-box-lbl">Toplam Hacim</div><div class="pr-box-val" id="prTotVol">—</div><div class="pr-box-sub">kg</div></div>
+          <div class="pr-box"><div class="pr-box-lbl">Antrenman</div><div class="pr-box-val" id="prSessions">—</div><div class="pr-box-sub">kez yapıldı</div></div>
+        </div>
+        <div style="padding-bottom:80px"></div>
+      </div>
+
+      <!-- records -->
+      <div id="pv-records" style="display:none">
+        <div style="padding:0 16px 100px" id="recordsList"></div>
+      </div>
+
+      <!-- fatigue -->
+      <div id="pv-fatigue" style="display:none;padding-bottom:80px">
+        <div class="stitle">Kas Grubu Yorgunluk Analizi</div>
+        <div id="fatigueContent"></div>
+        <div class="stitle">Plateau Tespiti</div>
+        <div style="padding:0 16px" id="plateauContent"></div>
+        <div class="stitle">Deload Önerisi</div>
+        <div style="padding:0 16px 20px" id="deloadContent"></div>
+      </div>
+    </div>
+
+    <!-- ░░ PROFILE ░░ -->
+    <div class="page" id="pg-profile">
+      <div class="prof-hero">
+        <div class="avatar">💪</div>
+        <div>
+          <div class="prof-name" id="profName">ATLETİM</div>
+          <div class="prof-level" id="profLevel">BEGINNER</div>
+        </div>
+      </div>
+      <div class="stat-strip">
+        <div class="ss-item"><div class="ss-val" id="ps0">0</div><div class="ss-lbl">Antrenman</div></div>
+        <div class="ss-item"><div class="ss-val" id="ps1">0</div><div class="ss-lbl">Hafta</div></div>
+        <div class="ss-item"><div class="ss-val" id="ps2">0</div><div class="ss-lbl">PR 🏆</div></div>
+      </div>
+      <div class="menu-item" onclick="openEditProfile()"><div class="mi-icon">✏️</div><div class="mi-label">Profili Düzenle</div><div class="mi-arrow">›</div></div>
+      <div class="menu-item" onclick="openNotif()"><div class="mi-icon">🔔</div><div class="mi-label">Bildirimler</div><div class="mi-arrow">›</div></div>
+      <div class="menu-item" onclick="exportData()"><div class="mi-icon">📤</div><div class="mi-label">Veri Yedekle</div><div class="mi-arrow">›</div></div>
+      <div class="menu-item" onclick="clearAllData()"><div class="mi-icon">🗑️</div><div class="mi-label">Tüm Verileri Sil</div><div class="mi-arrow" style="color:var(--accent3)">›</div></div>
+      <div style="padding:20px;font-size:11px;color:var(--text3);text-align:center;font-family:var(--fm)">TRAINIQ v2.0 · Train Smarter</div>
+    </div>
+
+  </div><!-- /scroll -->
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="ni on" id="nav-pg-home" onclick="goPage('pg-home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Ana
+    </button>
+    <button class="ni" id="nav-pg-programs" onclick="goPage('pg-programs')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Programlar
+    </button>
+    <button class="ni" id="nav-pg-exercises" onclick="goPage('pg-exercises')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18M7 3v18M17 3v18"/></svg>
+      Hareketler
+    </button>
+    <button class="ni" id="nav-pg-progress" onclick="goPage('pg-progress')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      İlerleme
+    </button>
+    <button class="ni" id="nav-pg-profile" onclick="goPage('pg-profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profil
+    </button>
+  </div>
+</div>
+
+<!-- ════ MODALS ════ -->
+
+<!-- CREATE PROGRAM -->
+<div class="overlay" id="mCreateProg">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="mtitle">Yeni Program</div>
+    <div class="msub">Antrenman programını tasarla</div>
+    <div class="fl"><label>Program Adı</label><input class="fi" id="pn_name" placeholder="örn. PPL, Strength Block..."></div>
+    <div class="fl"><label>Tür</label>
+      <select class="fi" id="pn_type">
+        <option value="PPL">Push Pull Legs</option>
+        <option value="UL">Upper Lower</option>
+        <option value="FB">Full Body</option>
+        <option value="BB">Bodybuilding (Bro Split)</option>
+        <option value="STR">Strength</option>
+        <option value="Custom">Custom</option>
+      </select>
+    </div>
+    <div class="fl"><label>Süre (Hafta)</label><input class="fi" type="number" id="pn_dur" value="8" min="1" max="52"></div>
+    <div class="fl"><label>Antrenman Günleri</label>
+      <div class="dsel" id="pn_days">
+        <button class="dbtn" data-d="0">Pzt</button><button class="dbtn" data-d="1">Sal</button>
+        <button class="dbtn" data-d="2">Çar</button><button class="dbtn" data-d="3">Per</button>
+        <button class="dbtn" data-d="4">Cum</button><button class="dbtn" data-d="5">Cmt</button>
+        <button class="dbtn" data-d="6">Paz</button>
+      </div>
+    </div>
+    <button class="btn" onclick="saveProgram()">✓ Programı Kaydet</button>
+    <button class="btn sec" onclick="closeModal('mCreateProg')">İptal</button>
+  </div>
+</div>
+
+<!-- ADD WORKOUT TO DAY -->
+<div class="overlay" id="mAddWorkout">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="mtitle" id="aw_title">Antrenman Ekle</div>
+    <div class="msub" id="aw_sub"></div>
+    <div class="fl"><label>Antrenman Adı</label><input class="fi" id="aw_name" placeholder="örn. Push, Göğüs & Triseps..."></div>
+    <div class="fl"><label>Dinlenme Süresi</label>
+      <select class="fi" id="aw_rest">
+        <option value="60">60 saniye</option>
+        <option value="90" selected>90 saniye</option>
+        <option value="120">120 saniye</option>
+        <option value="180">3 dakika</option>
+      </select>
+    </div>
+    <div class="fl">
+      <label>Hareketler</label>
+      <input class="fi" id="aw_exsearch" placeholder="Ara..." oninput="filterAwEx()" style="margin-bottom:8px">
+      <div class="expicker" id="aw_expicker"></div>
+    </div>
+    <div id="aw_selected"></div>
+    <button class="btn" onclick="saveWorkoutToDay()">✓ Kaydet</button>
+    <button class="btn sec" onclick="closeModal('mAddWorkout')">İptal</button>
+  </div>
+</div>
+
+<!-- WORKOUT SESSION -->
+<div class="overlay" id="mWorkout">
+  <div class="sheet" id="wsSheet">
+    <div class="handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div>
+        <div class="mtitle" id="ws_title">Antrenman</div>
+        <div style="font-size:12px;color:var(--text2);font-family:var(--fm)" id="ws_sub"></div>
+      </div>
+      <button onclick="finishWorkout()" style="background:var(--accent);border:none;border-radius:10px;padding:9px 16px;font-weight:600;color:#050508;cursor:pointer;font-size:13px">✓ Bitir</button>
+    </div>
+    <div class="ws-prog-bar-wrap">
+      <div class="ws-prog-header">
+        <div><div style="font-size:10px;color:var(--text2);font-family:var(--fm);letter-spacing:.5px">TAMAMLANDI</div><div class="ws-pct" id="ws_pct">0%</div></div>
+        <div style="text-align:right"><div style="font-size:10px;color:var(--text2);font-family:var(--fm);letter-spacing:.5px">HAREKET</div><div class="ws-frac" id="ws_frac">0/0</div></div>
+      </div>
+      <div class="ws-track"><div class="ws-fill" id="ws_fill" style="width:0"></div></div>
+      <div class="ws-dots" id="ws_dots"></div>
+    </div>
+    <div id="ws_exercises"></div>
+  </div>
+</div>
+
+<!-- EXERCISE DETAIL -->
+<div class="overlay" id="mExDetail">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="mtitle" id="exd_name"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 16px" id="exd_tags"></div>
+    <div style="background:var(--bg2);border-radius:12px;padding:16px;margin-bottom:12px">
+      <div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;font-family:var(--fm);margin-bottom:8px">Nasıl Yapılır</div>
+      <div style="font-size:14px;color:var(--text);line-height:1.7" id="exd_desc"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div style="background:var(--bg2);border-radius:12px;padding:14px">
+        <div style="font-size:10px;color:var(--text2);font-family:var(--fm);letter-spacing:.5px;margin-bottom:6px">HEDEF KAS</div>
+        <div style="font-size:13px;color:var(--accent)" id="exd_target"></div>
+      </div>
+      <div style="background:var(--bg2);border-radius:12px;padding:14px">
+        <div style="font-size:10px;color:var(--text2);font-family:var(--fm);letter-spacing:.5px;margin-bottom:6px">YARDIMCI KAS</div>
+        <div style="font-size:13px;color:var(--accent2)" id="exd_sec"></div>
+      </div>
+    </div>
+    <div id="exd_progression"></div>
+    <button class="btn sec" onclick="closeModal('mExDetail')" style="margin-top:8px">Kapat</button>
+  </div>
+</div>
+
+<!-- EDIT PROFILE -->
+<div class="overlay" id="mProfile">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="mtitle">Profil</div>
+    <div class="msub">Bilgilerini güncelle</div>
+    <div class="fl"><label>İsim</label><input class="fi" id="pf_name" placeholder="Adın"></div>
+    <div class="fl"><label>Yaş</label><input class="fi" type="number" id="pf_age" placeholder="25"></div>
+    <div class="fl"><label>Boy (cm)</label><input class="fi" type="number" id="pf_height" placeholder="175"></div>
+    <div class="fl"><label>Kilo (kg)</label><input class="fi" type="number" id="pf_weight" placeholder="75"></div>
+    <div class="fl"><label>Deneyim</label>
+      <select class="fi" id="pf_level">
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+      </select>
+    </div>
+    <div class="fl"><label>Hedef</label>
+      <select class="fi" id="pf_goal">
+        <option value="hypertrophy">Kas Kütlesi (Hypertrophy)</option>
+        <option value="strength">Güç (Strength)</option>
+        <option value="endurance">Dayanıklılık (Endurance)</option>
+        <option value="fat_loss">Yağ Yakma</option>
+      </select>
+    </div>
+    <button class="btn" onclick="saveProfile()">✓ Kaydet</button>
+    <button class="btn sec" onclick="closeModal('mProfile')">İptal</button>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="overlay" id="mNotif">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div class="mtitle">Bildirimler</div>
+    <div class="msub">Hatırlatıcı ayarları</div>
+    <div class="toggle-row">
+      <div class="tr-info"><div class="tr-title">Bildirimler</div><div class="tr-desc">Antrenman öncesi hatırlatma</div></div>
+      <button class="tswitch" id="notifSwitch" onclick="toggleNotif()"></button>
+    </div>
+    <div class="toggle-row">
+      <div class="tr-info"><div class="tr-title">Bildirim Saati</div></div>
+      <input type="time" class="fi" id="notifTime" value="20:00" style="width:90px">
+    </div>
+    <div style="margin-top:16px;padding:14px;background:var(--bg2);border-radius:12px;font-size:12px;color:var(--text2);line-height:1.7">
+      💡 <b style="color:var(--text)">Nasıl çalışır:</b> İzin verildikten sonra bir sonraki antrenman gününden önce bildirim alırsın. PWA olarak yüklersen en iyi deneyimi elde edersin.
+    </div>
+    <button class="btn" onclick="saveNotif()">✓ Kaydet</button>
+    <button class="btn sec" onclick="closeModal('mNotif')">Kapat</button>
+  </div>
+</div>
+
+<!-- FINISH SUMMARY -->
+<div class="overlay" id="mSummary">
+  <div class="sheet">
+    <div class="handle"></div>
+    <div style="text-align:center;padding:10px 0 20px">
+      <div style="font-size:48px;margin-bottom:10px">🔥</div>
+      <div class="mtitle" style="text-align:center">Antrenman Bitti!</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:6px" id="sum_meta"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px" id="sum_stats"></div>
+    <div id="sum_newprs" style="margin-bottom:14px"></div>
+    <div id="sum_suggestions" style="margin-bottom:16px"></div>
+    <button class="btn" onclick="closeSummary()">✓ Harika!</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const DAYS_TR = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const DAYS_S  = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+
+const EXERCISES = [
+  // GÖĞÜS
+  {id:'e1',name:'Bench Press',cat:'Göğüs',equip:'Barbell',target:'Pektoralis Major',sec:'Triseps, Ön Deltoid',diff:2,emoji:'🏋️',desc:'Sırta uzanın. Bar omuz genişliğinden biraz geniş tutun. Kontrollü indirip patlayıcı şekilde itin.'},
+  {id:'e2',name:'İncline Bench Press',cat:'Göğüs',equip:'Barbell',target:'Üst Pektoralis',sec:'Triseps, Deltoid',diff:2,emoji:'🏋️',desc:'30-45° eğimli bench. Barı üst göğse indirip itin.'},
+  {id:'e3',name:'Decline Bench Press',cat:'Göğüs',equip:'Barbell',target:'Alt Pektoralis',sec:'Triseps',diff:2,emoji:'🏋️',desc:'Aşağı eğimli bench. Alt göğüs kasını hedefler.'},
+  {id:'e4',name:'Dumbbell Flye',cat:'Göğüs',equip:'Dumbbell',target:'Pektoralis Major',sec:'Biseps',diff:1,emoji:'🏋️',desc:'Düz bench, kolları yanlara açarak göğüs kasını çalıştırın.'},
+  {id:'e5',name:'Cable Crossover',cat:'Göğüs',equip:'Kablo',target:'Pektoralis Major',sec:'Biseps',diff:1,emoji:'🔗',desc:'Kablo makinesinde kolları önde birleştir. Sıkıştırma hareketi.'},
+  {id:'e6',name:'Push-Up',cat:'Göğüs',equip:'Vücut Ağırlığı',target:'Pektoralis',sec:'Triseps, Core',diff:1,emoji:'💪',desc:'Omuz genişliğinden geniş ellerle vücudu düz tutarak aşağı-yukarı.'},
+  {id:'e7',name:'Dips',cat:'Göğüs',equip:'Vücut Ağırlığı',target:'Alt Pektoralis',sec:'Triseps',diff:2,emoji:'💪',desc:'Paralel barlarda vücudu öne eğerek aşağı-yukarı.'},
+  // SIRT
+  {id:'e8',name:'Deadlift',cat:'Sırt',equip:'Barbell',target:'Erektör Spinae',sec:'Hamstring, Glut, Trapezius',diff:3,emoji:'🏋️',desc:'Ayak genişliğinde durun. Sırtı düz tutarak kaldırın. Kral hareket.'},
+  {id:'e9',name:'Pull-Up',cat:'Sırt',equip:'Vücut Ağırlığı',target:'Latissimus Dorsi',sec:'Biseps, Rhomboids',diff:2,emoji:'💪',desc:'Barı geniş tutun. Göğsü bara değdirmeyi hedefleyin.'},
+  {id:'e10',name:'Bent-Over Row',cat:'Sırt',equip:'Barbell',target:'Latissimus Dorsi',sec:'Rhomboids, Trapezius',diff:2,emoji:'🏋️',desc:'Dizleri hafif bükerek öne eğilin. Barı göbek hizasına çekin.'},
+  {id:'e11',name:'Lat Pulldown',cat:'Sırt',equip:'Kablo',target:'Latissimus Dorsi',sec:'Biseps',diff:1,emoji:'🔗',desc:'Kabloyu geniş tutuşla göğse çekin.'},
+  {id:'e12',name:'Seated Cable Row',cat:'Sırt',equip:'Kablo',target:'Orta Sırt',sec:'Rhomboids, Biseps',diff:1,emoji:'🔗',desc:'Oturarak kabloyu karnınıza çekin.'},
+  {id:'e13',name:'T-Bar Row',cat:'Sırt',equip:'Barbell',target:'Latissimus, Orta Sırt',sec:'Biseps',diff:2,emoji:'🏋️',desc:'T-bar ile göbek hizasına çekin.'},
+  {id:'e14',name:'Hyperextension',cat:'Sırt',equip:'Makine',target:'Erektör Spinae',sec:'Glut',diff:1,emoji:'🔩',desc:'Roman chair üzerinde belden bükülerek aşağı-yukarı.'},
+  // OMUZ
+  {id:'e15',name:'Overhead Press',cat:'Omuz',equip:'Barbell',target:'Deltoid',sec:'Triseps, Trapezius',diff:2,emoji:'🏋️',desc:'Barı omuzların önünde tutun. Başın üzerine itin.'},
+  {id:'e16',name:'Lateral Raise',cat:'Omuz',equip:'Dumbbell',target:'Yan Deltoid',sec:'-',diff:1,emoji:'🏋️',desc:'Hafif dumbbell ile kolları yanlara 90°ye kadar kaldırın.'},
+  {id:'e17',name:'Front Raise',cat:'Omuz',equip:'Dumbbell',target:'Ön Deltoid',sec:'-',diff:1,emoji:'🏋️',desc:'Dumbbellı öne kaldırın.'},
+  {id:'e18',name:'Reverse Flye',cat:'Omuz',equip:'Dumbbell',target:'Arka Deltoid',sec:'Rhomboids',diff:1,emoji:'🏋️',desc:'Öne eğilerek dumbbellları yanlara açın.'},
+  {id:'e19',name:'Arnold Press',cat:'Omuz',equip:'Dumbbell',target:'Tüm Deltoid',sec:'Triseps',diff:2,emoji:'🏋️',desc:'Ön taraftan başlayıp döndürerek overhead basın.'},
+  {id:'e20',name:'Cable Lateral Raise',cat:'Omuz',equip:'Kablo',target:'Yan Deltoid',sec:'-',diff:1,emoji:'🔗',desc:'Kablo ile tek kol lateral raise.'},
+  // BİSEPS
+  {id:'e21',name:'Barbell Curl',cat:'Biseps',equip:'Barbell',target:'Biseps Brachii',sec:'Brachialis',diff:1,emoji:'💪',desc:'Barı underhand tutun. Dirsekler sabit, barı omuz hizasına curl edin.'},
+  {id:'e22',name:'Dumbbell Curl',cat:'Biseps',equip:'Dumbbell',target:'Biseps Brachii',sec:'-',diff:1,emoji:'💪',desc:'Dumbbellları sırayla ya da birlikte curl edin.'},
+  {id:'e23',name:'Hammer Curl',cat:'Biseps',equip:'Dumbbell',target:'Brachialis',sec:'Biseps',diff:1,emoji:'💪',desc:'Nötr tutuşla (baş parmak üstte) curl edin.'},
+  {id:'e24',name:'Preacher Curl',cat:'Biseps',equip:'Barbell',target:'Biseps Alt',sec:'-',diff:1,emoji:'💪',desc:'Preacher bank üzerinde tam hareket açısıyla curl edin.'},
+  {id:'e25',name:'Cable Curl',cat:'Biseps',equip:'Kablo',target:'Biseps Brachii',sec:'-',diff:1,emoji:'🔗',desc:'Kablo ile sabit gerilim altında bicep curl.'},
+  // TRİSEPS
+  {id:'e26',name:'Skull Crusher',cat:'Triseps',equip:'Barbell',target:'Triseps',sec:'-',diff:2,emoji:'🏋️',desc:'Bench üzerinde yatın. Barı alnınıza indirin ve uzatın.'},
+  {id:'e27',name:'Tricep Pushdown',cat:'Triseps',equip:'Kablo',target:'Triseps',sec:'-',diff:1,emoji:'🔗',desc:'Kablo makinesinde barı aşağı bastırın.'},
+  {id:'e28',name:'Overhead Tricep Ext.',cat:'Triseps',equip:'Dumbbell',target:'Triseps Uzun Baş',sec:'-',diff:1,emoji:'🏋️',desc:'Başın arkasına dumbbell indirip uzatın.'},
+  {id:'e29',name:'Close Grip Bench',cat:'Triseps',equip:'Barbell',target:'Triseps',sec:'İç Göğüs',diff:2,emoji:'🏋️',desc:'Dar tutuşla bench press.'},
+  {id:'e30',name:'Dips (Tricep)',cat:'Triseps',equip:'Vücut Ağırlığı',target:'Triseps',sec:'Göğüs',diff:2,emoji:'💪',desc:'Gövdeyi dik tutarak paralel barlarda aşağı-yukarı.'},
+  // QUADRICEPS
+  {id:'e31',name:'Squat',cat:'Quadriceps',equip:'Barbell',target:'Quadriceps',sec:'Glut, Hamstring',diff:3,emoji:'🏋️',desc:'Bar omuzlarda. Dizleri ayak parmakları yönünde açarak paralele kadar çömel.'},
+  {id:'e32',name:'Leg Press',cat:'Quadriceps',equip:'Makine',target:'Quadriceps',sec:'Glut',diff:1,emoji:'🔩',desc:'Platforma ayak basarak itin. Dizleri kilitlemeden tam uzatın.'},
+  {id:'e33',name:'Leg Extension',cat:'Quadriceps',equip:'Makine',target:'Quadriceps',sec:'-',diff:1,emoji:'🔩',desc:'Oturarak bacak uzatma makinesi.'},
+  {id:'e34',name:'Lunges',cat:'Quadriceps',equip:'Dumbbell',target:'Quadriceps',sec:'Glut, Hamstring',diff:2,emoji:'🏋️',desc:'Bir adım atarak ön dizi 90°e indirin.'},
+  {id:'e35',name:'Hack Squat',cat:'Quadriceps',equip:'Makine',target:'Quadriceps',sec:'Glut',diff:2,emoji:'🔩',desc:'Hack squat makinesinde bacakları öne doğru bastır.'},
+  // HAMSTRINGS
+  {id:'e36',name:'Romanian Deadlift',cat:'Hamstrings',equip:'Barbell',target:'Hamstring',sec:'Glut, Erektör',diff:2,emoji:'🏋️',desc:'Hafif diz bükümüyle kalçadan öne eğil. Hamstring gerimini hissederek kalk.'},
+  {id:'e37',name:'Leg Curl',cat:'Hamstrings',equip:'Makine',target:'Hamstring',sec:'-',diff:1,emoji:'🔩',desc:'Yatay ya da oturarak bacak curl makinesi.'},
+  {id:'e38',name:'Good Morning',cat:'Hamstrings',equip:'Barbell',target:'Hamstring',sec:'Erektör, Glut',diff:2,emoji:'🏋️',desc:'Bar omuzda, kalçadan öne eğil. Hamstring ve alt sırt.'},
+  // GLUTES
+  {id:'e39',name:'Hip Thrust',cat:'Glutes',equip:'Barbell',target:'Gluteus Maximus',sec:'Hamstring',diff:2,emoji:'🏋️',desc:'Bench omuz altında, bar kalça üzerinde. Kalçaları sıkarak yukarı it.'},
+  {id:'e40',name:'Glute Bridge',cat:'Glutes',equip:'Vücut Ağırlığı',target:'Gluteus Maximus',sec:'Hamstring',diff:1,emoji:'💪',desc:'Sırtüstü, dizler bükük. Kalçaları sıkarak yukarı it.'},
+  // CALVES
+  {id:'e41',name:'Calf Raise',cat:'Calves',equip:'Makine',target:'Gastrocnemius',sec:'Soleus',diff:1,emoji:'🔩',desc:'Makine ya da basamakta ayak parmaklarında yükselin.'},
+  {id:'e42',name:'Seated Calf Raise',cat:'Calves',equip:'Makine',target:'Soleus',sec:'Gastrocnemius',diff:1,emoji:'🔩',desc:'Oturarak soleus kasını hedefler.'},
+  // ABS
+  {id:'e43',name:'Plank',cat:'Abs',equip:'Vücut Ağırlığı',target:'Core / Transversus',sec:'Obliques',diff:1,emoji:'💪',desc:'Önkol ve ayak parmakları üzerinde vücudu düz tutun.'},
+  {id:'e44',name:'Crunch',cat:'Abs',equip:'Vücut Ağırlığı',target:'Rectus Abdominis',sec:'-',diff:1,emoji:'💪',desc:'Sırtüstü, dizler bükük. Omuz kadar kalkın.'},
+  {id:'e45',name:'Leg Raise',cat:'Abs',equip:'Vücut Ağırlığı',target:'Alt Karın',sec:'Hip Flexor',diff:2,emoji:'💪',desc:'Yatarak ya da asılarak düz bacakları kaldırın.'},
+  {id:'e46',name:'Cable Crunch',cat:'Abs',equip:'Kablo',target:'Rectus Abdominis',sec:'Obliques',diff:1,emoji:'🔗',desc:'Kablo önünde diz üstünde crunch.'},
+  {id:'e47',name:'Russian Twist',cat:'Abs',equip:'Vücut Ağırlığı',target:'Obliques',sec:'-',diff:1,emoji:'💪',desc:'Oturarak gövdeyi döndürün.'},
+  {id:'e48',name:'Ab Wheel Rollout',cat:'Abs',equip:'Diğer',target:'Core',sec:'Deltoid, Sırt',diff:3,emoji:'⚙️',desc:'Ab wheel ile ileriye uzanın. Güçlü core gerektirir.'},
+  // CARDIO
+  {id:'e49',name:'Koşu Bandı',cat:'Kardio',equip:'Makine',target:'Tüm Vücut',sec:'-',diff:1,emoji:'🏃',desc:'Hafiften ağıra interval ya da sabit tempo koşu.'},
+  {id:'e50',name:'Bisiklet',cat:'Kardio',equip:'Makine',target:'Bacak',sec:'-',diff:1,emoji:'🚴',desc:'Sabit ya da interval bisiklet.'},
+];
+
+// ════ STATE ════
+let S = {
+  programs: [],
+  logs: [],        // [{id,date,name,progId,duration,exercises:[{id,sets:[{w,r,done}]}]}]
+  records: {},     // {exId: {weight,reps,date,est1rm}}
+  profile: {name:'Atlet',age:25,height:175,weight:75,level:'beginner',goal:'hypertrophy',since:new Date().toISOString()},
+  activeProgram: null,
+  notifications: {enabled:false,time:'20:00'},
+  // runtime
+  activeWorkout: null,
+  workoutStartTime: null,
+  workoutTimer: null,
+};
+
+// session runtime
+let sessionSets   = {};   // exId -> [{w,r,done}]
+let sessionDone   = {};   // exId -> bool
+let restTimer     = null;
+let restRemaining = 0;
+let restTotal     = 90;
+let awmProgId = null, awmDay = null;
+let selExesForDay = [];
+let currentProg   = null;
+let exFilter      = 'Tümü';
+let prView        = 'progress';
+
+// ════ STORAGE ════
+const KEY = 'trainiq_v2';
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const d = localStorage.getItem(KEY);
+    if(d){ const p = JSON.parse(d); S = {...S, ...p}; }
+  }catch(e){}
+}
+
+// ════ UTILS ════
+function toast(msg, type=''){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(()=> t.className='toast', 2800);
+}
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  history.pushState({ page: _currentPage, modal: id }, '', '#' + _currentPage);
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click', e=>{ if(e.target===o) closeModal(o.id); });
+});
+function fmtDate(iso){
+  return new Date(iso).toLocaleDateString('tr-TR',{day:'numeric',month:'short'});
+}
+function est1rm(w, r){ return r===1 ? w : Math.round(w * (1 + r/30)); }
+
+// ════ NAVIGATION ════
+let _currentPage = 'pg-home';
+
+function goPage(id, pushHistory = true){
+  // Close any open modals first
+  document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const navEl = document.getElementById('nav-' + id);
+  if(navEl) navEl.classList.add('on');
+  const titles = {'pg-home':'TRAINIQ','pg-programs':'PROGRAMLAR','pg-prog-detail':'PROGRAM','pg-exercises':'HAREKETLER','pg-progress':'İLERLEME','pg-profile':'PROFİL'};
+  document.querySelector('.header-logo').textContent = titles[id] || 'TRAINIQ';
+  if(id==='pg-home') renderHome();
+  if(id==='pg-programs') renderPrograms();
+  if(id==='pg-exercises') renderExercises();
+  if(id==='pg-progress') renderProgress();
+  if(id==='pg-profile') renderProfile();
+
+  // Push to browser history so Android back button works
+  if(pushHistory && id !== _currentPage){
+    history.pushState({ page: id }, '', '#' + id);
+  }
+  _currentPage = id;
+}
+
+// Handle Android/iOS back button — intercept popstate
+window.addEventListener('popstate', function(e){
+  // If a modal is open, close it instead of going back
+  const openModal = document.querySelector('.overlay.open');
+  if(openModal){
+    openModal.classList.remove('open');
+    history.pushState({ page: _currentPage }, '', '#' + _currentPage);
+    return;
+  }
+
+  // Rest timer open → close it
+  if(document.getElementById('restOverlay').classList.contains('show')){
+    skipRest();
+    history.pushState({ page: _currentPage }, '', '#' + _currentPage);
+    return;
+  }
+
+  // Navigate based on history state
+  const targetPage = e.state?.page || 'pg-home';
+
+  // Sub-pages go back to their parent
+  const parentMap = {
+    'pg-prog-detail': 'pg-programs',
+  };
+
+  if(parentMap[_currentPage]){
+    goPage(parentMap[_currentPage], false);
+    history.pushState({ page: parentMap[_currentPage] }, '', '#' + parentMap[_currentPage]);
+    return;
+  }
+
+  // If we're already on home, do nothing (don't exit app)
+  if(_currentPage === 'pg-home'){
+    history.pushState({ page: 'pg-home' }, '', '#pg-home');
+    return;
+  }
+
+  // Otherwise go to the target page from history
+  goPage(targetPage, false);
+});
+
+// ════ MOTİVASYON SÖZLERİ ════
+const QUOTES = [
+  { q: 'Bugün zor olan yarın sıradan olacak. Her tekrar seni daha güçlü yapıyor.', a: 'TrainIQ' },
+  { q: 'Vücudun yapabilir. Zihnini ikna etmen gerekiyor.', a: 'Bilinmeyen' },
+  { q: 'Acı geçici, gurur kalıcıdır.', a: 'Bilinmeyen' },
+  { q: 'Kendini dünkünden daha iyi hale getir. Başkasıyla yarışma.', a: 'TrainIQ' },
+  { q: 'Ter, yağın gözyaşıdır.', a: 'Bilinmeyen' },
+  { q: 'Vazgeçmek isteyen biri için her zaman bir neden vardır. Devam eden biri için de.', a: 'TrainIQ' },
+  { q: 'Başlamak için mükemmel anı bekleme. Şimdi başla, mükemmelleş.', a: 'Bilinmeyen' },
+  { q: 'Her antrenman, ruh haline bakılmaksızın yapılmış bir anlaşmadır — kendinle.', a: 'TrainIQ' },
+  { q: 'Motivasyon seni başlatır, disiplin devam ettirir.', a: 'Jim Ryun' },
+  { q: 'Sınırların sadece zihnindedir.', a: 'Bilinmeyen' },
+  { q: 'Küçük adımlar her gün büyük sonuçlar doğurur.', a: 'TrainIQ' },
+  { q: 'Yorgun hissediyorsan iyi yoldasın. Dur değil, yavaşla.', a: 'TrainIQ' },
+  { q: 'Bugün yapamam dediğin şey, yarın yapabildiğine şaşıracaksın.', a: 'TrainIQ' },
+  { q: 'Başarı, her gün tekrarlanan küçük çabaların toplamıdır.', a: 'Robert Collier' },
+  { q: 'Güçlü olmak bir seçimdir. Her gün yeniden verilen bir karar.', a: 'TrainIQ' },
+  { q: 'Spor yapmak için zamanın olmadığını düşünüyorsan, hasta olmak için zamanın var demektir.', a: 'Edward Stanley' },
+  { q: 'Kendine inan. Sahip olduğunun yeterli olduğuna inan.', a: 'Bilinmeyen' },
+  { q: 'Bugün bitirmek istemediğin antrenmanı bitirmek, en büyük PR\'dır.', a: 'TrainIQ' },
+  { q: 'Her gün aynı olmak zorunda değilsin. Sadece bir öncekinden daha iyi ol.', a: 'TrainIQ' },
+  { q: 'Konfor bölgesi güzeldir ama orada hiçbir şey büyümez.', a: 'Bilinmeyen' },
+  { q: 'Disiplin, istediğin şeyle ihtiyacın olan şey arasındaki köprüdür.', a: 'Jim Rohn' },
+  { q: 'Antrenman günün en zor değil, en değerli saatidir.', a: 'TrainIQ' },
+  { q: 'Zihninle güçlen, vücudunla göster.', a: 'TrainIQ' },
+  { q: 'Dün attığın her adım bugünkü gücündür.', a: 'TrainIQ' },
+  { q: 'Kendi rekorunu kırmaya odaklan. Başkasının değil.', a: 'TrainIQ' },
+  { q: 'Hareket, ilaçların çözemediği şeyleri çözer.', a: 'Bilinmeyen' },
+  { q: 'Bugün güçsüz hissediyorsan, dün çok çalıştığının kanıtı.', a: 'TrainIQ' },
+  { q: 'Bir yıl sonra keşke başlasaydım demek istemiyorsan, bugün başla.', a: 'Karen Lamb' },
+  { q: 'İradeni ısıt, kaslarını çalıştır, zihnini özgür bırak.', a: 'TrainIQ' },
+  { q: 'Hata yapmak düşmektir. Kalkmamak başarısız olmaktır.', a: 'Konfüçyüs' },
+  { q: 'En iyi antrenman, yapılan antrenmandir.', a: 'TrainIQ' },
+  { q: 'Kendine verdiğin söz, başkasına verdiğin kadar önemli.', a: 'TrainIQ' },
+  { q: 'Güçlü bir vücut, güçlü bir zihinle başlar.', a: 'TrainIQ' },
+  { q: 'Bu sette bırakmak, yarın daha kolay bırakmayı öğretir. Devam et.', a: 'TrainIQ' },
+  { q: 'Sıfırdan başlamak zorunda değilsin. Sadece başlamak zorundasın.', a: 'Bilinmeyen' },
+  { q: 'Formun yokken de git. En büyük PR\'lar o günlerde gelir.', a: 'TrainIQ' },
+  { q: 'Her tekrar bir yatırımdır. Faizini vücudunla alacaksın.', a: 'TrainIQ' },
+  { q: 'Bahaneler ve sonuçlar aynı anda var olamaz.', a: 'Bilinmeyen' },
+  { q: 'İlerleme mükemmel olmak zorunda değil. Sadece devam etmek yeterli.', a: 'TrainIQ' },
+  { q: 'Korkudan değil, kendini sevdiğin için antrenman yap.', a: 'TrainIQ' },
+  { q: 'Bugünkü çaban, yarınki kolaylığın.', a: 'TrainIQ' },
+  { q: 'Süreci sev. Sonuçlar kendiliğinden gelir.', a: 'TrainIQ' },
+  { q: 'Güç, kaslardan önce kafadan gelir.', a: 'Bilinmeyen' },
+  { q: 'Her antrenman seni daha iyi bir versiyonuna yaklaştırır.', a: 'TrainIQ' },
+  { q: 'Başkalarının imkânsız dediği şey, senin hedefin olsun.', a: 'TrainIQ' },
+  { q: 'Düşmek başarısızlık değildir. Düştüğün yerde kalmak öyledir.', a: 'Mary Pickford' },
+  { q: 'Vücudun sana sınır çizer, zihnin o sınırı iter.', a: 'TrainIQ' },
+  { q: 'İyi hissetmek için antrenman yap. Her şey o zaman daha kolay olur.', a: 'TrainIQ' },
+  { q: 'Bugün yaptığın seçimler, yarınki bedenini şekillendirir.', a: 'TrainIQ' },
+  { q: 'Sabırlı ol. Her şey zaman alır. Meşe palamudu da büyük bir ağaç olur.', a: 'Bilinmeyen' },
+  { q: 'Zorlandığında dur değil, nefes al ve devam et.', a: 'TrainIQ' },
+  { q: 'Mükemmel plan yoktur. Uygulanan plan vardır.', a: 'TrainIQ' },
+  { q: 'Bugün sırf "istemiyorum" diye iptal etme. Yarın teşekkür edersin.', a: 'TrainIQ' },
+  { q: 'Güzel bir vücut değil, güçlü bir yaşam inşa et.', a: 'TrainIQ' },
+  { q: 'Kendine yatırım yap. Faizini ömür boyu alırsın.', a: 'Warren Buffett uyarlaması' },
+  { q: 'Azim, yeteneği her zaman yener.', a: 'Bilinmeyen' },
+  { q: 'Sabah kalktığında bir seçim yapıyorsun. Güçlü olanı seç.', a: 'TrainIQ' },
+  { q: 'Antrenman bir ceza değil, bedenine verdiğin bir hediyedir.', a: 'TrainIQ' },
+  { q: 'Kendini zorla. Ama aynı zamanda dinlemeyi de öğren.', a: 'TrainIQ' },
+  { q: 'Dünden daha iyiysen, bugünkü antrenman başarılıdır.', a: 'TrainIQ' },
+  { q: 'Hayatın en iyi yatırımı sağlığına yaptığın yatırımdır.', a: 'TrainIQ' },
+];
+
+function renderMotivation(){
+  // Her gün için farklı söz — yılın kaçıncı günü olduğuna göre
+  const now   = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const diff  = now - start;
+  const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const idx   = dayOfYear % QUOTES.length;
+  const quote = QUOTES[idx];
+
+  const dayNames = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  document.getElementById('motivBadge').textContent = dayNames[now.getDay()].toUpperCase();
+  document.getElementById('motivQuote').textContent = '"' + quote.q + '"';
+  document.getElementById('motivAuthor').textContent = '— ' + quote.a;
+}
+
+
+function renderHome(){
+  const now = new Date();
+  const months = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  const dayNames = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  document.getElementById('heroDate').textContent = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} · ${dayNames[now.getDay()]}`;
+
+  const prog = S.programs.find(p=>p.id===S.activeProgram);
+  if(prog){
+    const todayIdx = (now.getDay()+6)%7;
+    const wo = prog.workouts?.[todayIdx];
+    document.getElementById('heroDay').textContent = wo ? wo.name : 'Dinlenme Günü 😴';
+    document.getElementById('heroSub').innerHTML = wo
+      ? `<span>${prog.name}</span> · ${wo.exercises.length} hareket`
+      : `Aktif: <span>${prog.name}</span>`;
+  } else {
+    document.getElementById('heroDay').textContent = 'Program Seç';
+    document.getElementById('heroSub').textContent = 'Başlamak için bir program aktif et';
+  }
+
+  // week
+  const wr = document.getElementById('weekRow');
+  wr.innerHTML = '';
+  for(let i=0;i<7;i++){
+    const d = new Date(now);
+    const dow = (now.getDay()+6)%7;
+    d.setDate(now.getDate()-dow+i);
+    const isToday = d.toDateString()===now.toDateString();
+    const logged = S.logs.some(l=>new Date(l.date).toDateString()===d.toDateString());
+    const hasWo  = prog?.workouts?.[i];
+    const chip   = document.createElement('div');
+    chip.className = `wchip${isToday?' today':''}${logged?' trained':''}`;
+    chip.innerHTML = `<div>${DAYS_S[i]}</div><div class="dn">${d.getDate()}</div><div style="font-size:9px">${logged?'✓':hasWo?'💪':'—'}</div>`;
+    wr.appendChild(chip);
+  }
+
+  // stats
+  const total = S.logs.length;
+  const wStart = new Date(now); wStart.setDate(now.getDate()-((now.getDay()+6)%7)); wStart.setHours(0,0,0,0);
+  const week  = S.logs.filter(l=>new Date(l.date)>=wStart).length;
+  let streak = 0;
+  const sorted = [...S.logs].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  for(let i=0;i<sorted.length;i++){
+    const ld = new Date(sorted[i].date);
+    const ex = new Date(now); ex.setDate(now.getDate()-i); ex.setHours(0,0,0,0);
+    if(ld.toDateString()===ex.toDateString()) streak++; else break;
+  }
+  document.getElementById('st0').textContent = total;
+  document.getElementById('st1').textContent = week;
+  document.getElementById('st2').textContent = streak;
+
+  renderIntelligence();
+  renderRecentLogs();
+  renderMotivation();
+}
+
+function renderIntelligence(){
+  const items = generateIntelligence();
+  const cont = document.getElementById('intelItems');
+  if(!items.length){ cont.innerHTML = '<div style="font-size:13px;color:var(--text2)">Daha fazla antrenman verisi gerekiyor 📊</div>'; return; }
+  cont.innerHTML = items.map(item=>`
+    <div class="intel-item">
+      <div class="intel-dot${item.type==='warn'?' warn':item.type==='alert'?' alert':''}"></div>
+      <div class="intel-text">${item.text}</div>
+    </div>`).join('');
+}
+
+function generateIntelligence(){
+  const items = [];
+  if(S.logs.length < 2) return items;
+
+  // Progression suggestions per exercise
+  const exIds = [...new Set(S.logs.flatMap(l=>l.exercises.map(e=>e.id)))];
+  for(const exId of exIds.slice(0,5)){
+    const sugg = getProgressionSuggestion(exId);
+    if(sugg) items.push({type:'suggest', text:sugg});
+  }
+
+  // Plateau detection
+  for(const exId of exIds.slice(0,3)){
+    const plateau = detectPlateau(exId);
+    if(plateau) items.push({type:'warn', text:plateau});
+  }
+
+  // Fatigue
+  const fatigue = getFatigueAlerts();
+  items.push(...fatigue);
+
+  // Deload check
+  const deload = checkDeload();
+  if(deload) items.push({type:'alert', text:deload});
+
+  return items.slice(0,5);
+}
+
+function getProgressionSuggestion(exId){
+  const exLogs = getExLogs(exId);
+  if(exLogs.length < 2) return null;
+  const ex = EXERCISES.find(e=>e.id===exId);
+  const last   = exLogs[exLogs.length-1];
+  const before = exLogs[exLogs.length-2];
+  if(!last || !before) return null;
+
+  const lastMax   = Math.max(...last.sets.map(s=>+s.w||0));
+  const beforeMax = Math.max(...before.sets.map(s=>+s.w||0));
+  const lastRepsOk = last.sets.every(s=>(+s.r||0)>=(+s.targetR||8));
+
+  if(lastRepsOk && lastMax >= beforeMax){
+    const increment = lastMax >= 60 ? 2.5 : 1.25;
+    return `<b>${ex?.name}</b> için bir sonraki antrenmanda <b>${lastMax + increment} kg</b> öneriliyor 💪`;
+  }
+  if(lastMax < beforeMax - 5){
+    return `<b>${ex?.name}</b>: son antrenmanda düşüş var. Dinlenmeye önem ver 😴`;
+  }
+  return null;
+}
+
+function detectPlateau(exId){
+  const exLogs = getExLogs(exId);
+  if(exLogs.length < 3) return null;
+  const ex = EXERCISES.find(e=>e.id===exId);
+  const recent = exLogs.slice(-3).map(l=>Math.max(...l.sets.map(s=>+s.w||0)));
+  const diff = Math.max(...recent) - Math.min(...recent);
+  if(diff < 1){
+    return `<b>${ex?.name}</b>: 3 antrenmandır ilerleme yok. Ağırlığı değiştir veya varyasyon dene ⚠️`;
+  }
+  return null;
+}
+
+function getFatigueAlerts(){
+  const alerts = [];
+  const now = new Date();
+  const weekStart = new Date(now); weekStart.setDate(now.getDate()-6); weekStart.setHours(0,0,0,0);
+  const weekLogs = S.logs.filter(l=>new Date(l.date)>=weekStart);
+  if(weekLogs.length === 0) return alerts;
+
+  const muscleLoad = {};
+  const catMap = {'Göğüs':'Göğüs','Sırt':'Sırt','Omuz':'Omuz','Biseps':'Kol','Triseps':'Kol','Quadriceps':'Bacak','Hamstrings':'Bacak','Glutes':'Bacak','Calves':'Bacak','Abs':'Core'};
+  weekLogs.forEach(log=>{
+    log.exercises?.forEach(ex=>{
+      const exInfo = EXERCISES.find(e=>e.id===ex.id);
+      if(!exInfo) return;
+      const group = catMap[exInfo.cat] || exInfo.cat;
+      const vol = ex.sets.reduce((a,s)=>(+s.w||0)*(+s.r||0)+a, 0);
+      muscleLoad[group] = (muscleLoad[group]||0) + vol;
+    });
+  });
+
+  const maxLoad = Math.max(...Object.values(muscleLoad), 1);
+  for(const [group, load] of Object.entries(muscleLoad)){
+    if(load / maxLoad > 0.85){
+      alerts.push({type:'alert', text:`<b>${group}</b> yükü bu hafta yüksek. Hafif antrenman veya dinlenme önerilir ⚠️`});
+    }
+  }
+  return alerts.slice(0,2);
+}
+
+function checkDeload(){
+  if(S.logs.length < 8) return null;
+  const recent = S.logs.slice(-6);
+  const oldest = new Date(recent[0].date);
+  const newest = new Date(recent[recent.length-1].date);
+  const weeks  = (newest-oldest)/(7*24*3600*1000);
+  if(weeks >= 3.5){
+    return 'Yaklaşık 4 haftadır düzenli çalışıyorsun. Deload haftası önerilir: %15 daha düşük ağırlık, %40 daha az hacim 💆';
+  }
+  return null;
+}
+
+function getExLogs(exId){
+  return S.logs
+    .filter(l=>l.exercises?.some(e=>e.id===exId))
+    .map(l=>({ date:l.date, sets: l.exercises.find(e=>e.id===exId)?.sets||[] }))
+    .sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+
+function renderRecentLogs(){
+  const cont = document.getElementById('recentLogs');
+  const recent = [...S.logs].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+  if(!recent.length){
+    cont.innerHTML = '<div class="empty"><div class="empty-ico">🏋️</div><div class="empty-t">Antrenman Yok</div><div class="empty-d">İlk antrenmanını başlat!</div></div>';
+    return;
+  }
+  cont.innerHTML = recent.map(log=>{
+    const vol = log.exercises?.reduce((a,ex)=>a+ex.sets.reduce((b,s)=>(+s.w||0)*(+s.r||0)+b,0),0)||0;
+    return `<div class="log-item">
+      <div class="log-icon">💪</div>
+      <div class="log-info">
+        <div class="log-name">${log.name||'Antrenman'}</div>
+        <div class="log-meta">${fmtDate(log.date)} · ${log.duration||'—'} dk · ${log.exercises?.length||0} hareket</div>
+      </div>
+      <div class="log-vol">${vol>0?vol+'<span style="font-size:11px;color:var(--text2)"> kg</span>':''}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════ PROGRAMS ════
+function renderPrograms(){
+  const list = document.getElementById('progList');
+  // FAB
+  let fab = document.getElementById('pgFab');
+  if(!fab){
+    fab = document.createElement('button');
+    fab.className = 'fab'; fab.id = 'pgFab'; fab.textContent = '+';
+    fab.onclick = ()=>openModal('mCreateProg');
+    document.getElementById('pg-programs').appendChild(fab);
+  }
+  if(!S.programs.length){
+    list.innerHTML = '<div class="empty"><div class="empty-ico">📋</div><div class="empty-t">Program Yok</div><div class="empty-d">+ ile ilk programını oluştur</div></div>';
+    return;
+  }
+  list.innerHTML = S.programs.map(p=>{
+    const isActive = p.id===S.activeProgram;
+    const filled   = p.workouts ? Object.keys(p.workouts).length : 0;
+    return `<div class="prog-card${isActive?' active':''}" onclick="openProgDetail('${p.id}')">
+      <div class="pch">
+        <div>
+          <div class="pc-title">${p.name}</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px;font-family:var(--fm)">${p.type} · ${p.duration}w</div>
+        </div>
+        <div class="pbadge${isActive?' on':' off'}">${isActive?'✓ AKTİF':'PASİF'}</div>
+      </div>
+      <div class="pcm">
+        <div class="pcm-item">Günler: <span>${p.workoutDays?.length||0}/hafta</span></div>
+        <div class="pcm-item">Dolu: <span>${filled} gün</span></div>
+      </div>
+      <div class="pdp">
+        ${DAYS_S.map((d,i)=>`<div class="pdchip${p.workouts?.[i]?' has':''}">${d}</div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+document.querySelectorAll('#pn_days .dbtn').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')));
+
+function saveProgram(){
+  const name = document.getElementById('pn_name').value.trim();
+  if(!name){ toast('Program adı gir!'); return; }
+  const type = document.getElementById('pn_type').value;
+  const dur  = parseInt(document.getElementById('pn_dur').value)||8;
+  const days = [...document.querySelectorAll('#pn_days .dbtn.on')].map(b=>+b.dataset.d);
+  const prog = {id:'p'+Date.now(), name, type, duration:dur, workoutDays:days, workouts:{}, createdAt:new Date().toISOString()};
+  S.programs.push(prog);
+  if(!S.activeProgram) S.activeProgram = prog.id;
+  save(); closeModal('mCreateProg');
+  document.getElementById('pn_name').value = '';
+  document.querySelectorAll('#pn_days .dbtn').forEach(b=>b.classList.remove('on'));
+  renderPrograms(); toast('Program oluşturuldu! 🎉','ok');
+}
+
+function openProgDetail(progId){
+  currentProg = progId;
+  renderProgDetail(progId);
+  goPage('pg-prog-detail');
+}
+
+function renderProgDetail(progId){
+  const prog = S.programs.find(p=>p.id===progId);
+  if(!prog) return;
+  const isActive = prog.id===S.activeProgram;
+  const cont = document.getElementById('progDetailContent');
+  cont.innerHTML = `
+    <div style="padding:0 16px 16px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px">
+        <div>
+          <div style="font-family:var(--fd);font-size:34px;font-weight:700;letter-spacing:1px">${prog.name}</div>
+          <div style="font-size:12px;color:var(--text2);font-family:var(--fm);margin-top:4px">${prog.type} · ${prog.duration} hafta · ${prog.workoutDays?.length||0} gün/hafta</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px">
+        ${!isActive?`<button onclick="setActiveProgram('${progId}')" style="background:var(--accent);color:#050508;border:none;border-radius:10px;padding:10px 18px;font-weight:600;font-size:13px;cursor:pointer">✓ Aktif Yap</button>`:
+        `<div style="background:rgba(0,245,196,.1);border:1px solid rgba(0,245,196,.25);color:var(--accent);border-radius:10px;padding:10px 18px;font-size:13px">✓ Aktif Program</div>`}
+        <button onclick="deleteProgram('${progId}')" style="background:rgba(255,107,107,.08);color:var(--accent3);border:1px solid rgba(255,107,107,.2);border-radius:10px;padding:10px 18px;font-size:13px;cursor:pointer">Sil</button>
+      </div>
+    </div>
+    <div style="font-family:var(--fd);font-size:13px;letter-spacing:3px;color:var(--text2);padding:0 16px 10px;text-transform:uppercase">Haftalık Plan</div>
+    ${DAYS_TR.map((day,i)=>{
+      const isWoDay = prog.workoutDays?.includes(i);
+      const wo = prog.workouts?.[i];
+      return `<div class="day-block">
+        <div class="db-head">
+          <div>
+            <div class="db-day">${day}</div>
+            <div class="db-type">${isWoDay?(wo?wo.name:'Hareket eklenmedi'):'Dinlenme'}</div>
+          </div>
+          ${isWoDay?`<button onclick="openAddWorkout('${progId}',${i})" style="background:${wo?'var(--bg4)':'rgba(0,245,196,.1)'};border:1px solid ${wo?'var(--line2)':'rgba(0,245,196,.3)'};color:${wo?'var(--text2)':'var(--accent)'};border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer">${wo?'✎ Düzenle':'+ Ekle'}</button>`:''}
+        </div>
+        ${wo?`<div class="db-exes">${wo.exercises.map(ex=>{const e=EXERCISES.find(x=>x.id===ex.id);return`<div class="db-ex"><span>${e?.emoji||'💪'} ${e?.name||ex.id}</span> — ${ex.sets}×${ex.reps}</div>`}).join('')}</div>`:''}
+      </div>`;
+    }).join('')}`;
+}
+
+function setActiveProgram(progId){
+  S.activeProgram = progId; save();
+  renderProgDetail(progId);
+  toast('Program aktif edildi! 💪','ok');
+  scheduleNotifications();
+}
+
+function deleteProgram(progId){
+  if(!confirm('Bu programı silmek istediğine emin misin?')) return;
+  S.programs = S.programs.filter(p=>p.id!==progId);
+  if(S.activeProgram===progId) S.activeProgram = S.programs[0]?.id||null;
+  save(); goPage('pg-programs'); toast('Program silindi');
+}
+
+// ════ ADD WORKOUT TO DAY ════
+function openAddWorkout(progId, day){
+  awmProgId = progId; awmDay = day;
+  const prog = S.programs.find(p=>p.id===progId);
+  const existing = prog?.workouts?.[day];
+  document.getElementById('aw_title').textContent = `${DAYS_TR[day]} Antrenmanı`;
+  document.getElementById('aw_sub').textContent   = `${prog.name} · ${DAYS_TR[day]}`;
+  document.getElementById('aw_name').value        = existing?.name||'';
+  document.getElementById('aw_rest').value        = existing?.rest||'90';
+  selExesForDay = existing?.exercises ? JSON.parse(JSON.stringify(existing.exercises)) : [];
+  document.getElementById('aw_exsearch').value = '';
+  renderAwPicker('');
+  renderSelExes();
+  openModal('mAddWorkout');
+}
+
+function filterAwEx(){ renderAwPicker(document.getElementById('aw_exsearch').value); }
+
+function renderAwPicker(q){
+  const filtered = EXERCISES.filter(e=>!q||e.name.toLowerCase().includes(q.toLowerCase())||e.cat.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('aw_expicker').innerHTML = filtered.slice(0,25).map(ex=>{
+    const sel = selExesForDay.find(s=>s.id===ex.id);
+    return `<div class="ep-item${sel?' sel':''}" onclick="toggleSelEx('${ex.id}')">
+      <div class="ep-check">${sel?'✓':''}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${ex.emoji} ${ex.name}</div><div style="font-size:11px;color:var(--text2);font-family:var(--fm)">${ex.cat}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSelEx(exId){
+  const idx = selExesForDay.findIndex(s=>s.id===exId);
+  if(idx>=0) selExesForDay.splice(idx,1);
+  else selExesForDay.push({id:exId, sets:3, reps:'8-12'});
+  renderAwPicker(document.getElementById('aw_exsearch').value);
+  renderSelExes();
+}
+
+function renderSelExes(){
+  const cont = document.getElementById('aw_selected');
+  if(!selExesForDay.length){ cont.innerHTML=''; return; }
+  cont.innerHTML = `<div style="font-size:11px;color:var(--text2);font-family:var(--fm);letter-spacing:.5px;margin-bottom:8px">SEÇİLEN (${selExesForDay.length})</div>` +
+    selExesForDay.map((sel,idx)=>{
+      const ex = EXERCISES.find(e=>e.id===sel.id);
+      // Check progression suggestion
+      const sugg = getProgressionSuggestion(sel.id);
+      return `<div style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--bg3);border-radius:10px;margin-bottom:7px;border:1px solid var(--line)">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:500">${ex?.emoji} ${ex?.name||sel.id}</div>
+          ${sugg?`<div style="font-size:11px;color:var(--accent);margin-top:3px">📈 ${sugg}</div>`:''}
+          <div style="display:flex;gap:6px;margin-top:7px">
+            <input type="number" value="${sel.sets}" min="1" max="10" style="width:48px;background:var(--bg4);border:1px solid var(--line2);border-radius:6px;padding:5px;color:var(--text);font-size:12px;text-align:center;outline:none" onchange="updSelEx(${idx},'sets',this.value)">
+            <span style="color:var(--text3);font-size:12px;line-height:2.2">×</span>
+            <input type="text" value="${sel.reps}" style="width:64px;background:var(--bg4);border:1px solid var(--line2);border-radius:6px;padding:5px;color:var(--text);font-size:12px;text-align:center;outline:none" onchange="updSelEx(${idx},'reps',this.value)">
+          </div>
+        </div>
+        <button onclick="toggleSelEx('${sel.id}')" style="background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:4px">×</button>
+      </div>`;
+    }).join('');
+}
+
+function updSelEx(idx, field, val){
+  selExesForDay[idx][field] = field==='sets' ? parseInt(val) : val;
+}
+
+function saveWorkoutToDay(){
+  if(!selExesForDay.length){ toast('En az 1 hareket seç!'); return; }
+  const prog = S.programs.find(p=>p.id===awmProgId);
+  if(!prog.workouts) prog.workouts = {};
+  prog.workouts[awmDay] = {
+    name: document.getElementById('aw_name').value.trim() || DAYS_TR[awmDay]+' Antrenmanı',
+    rest: parseInt(document.getElementById('aw_rest').value)||90,
+    exercises: selExesForDay
+  };
+  save(); closeModal('mAddWorkout'); renderProgDetail(awmProgId);
+  toast('Antrenman kaydedildi! 💪','ok');
+}
+
+// ════ WORKOUT SESSION ════
+function startTodayWorkout(){
+  const prog = S.programs.find(p=>p.id===S.activeProgram);
+  if(!prog){ toast('Önce bir program aktif et!'); goPage('pg-programs'); return; }
+  const todayIdx = (new Date().getDay()+6)%7;
+  const wo = prog.workouts?.[todayIdx];
+  if(!wo){ toast('Bugün dinlenme günü! 😴'); return; }
+  openSession(wo, prog.name, prog);
+}
+
+function openSession(wo, progName, prog){
+  S.activeWorkout = wo;
+  S.workoutStartTime = Date.now();
+  sessionSets = {};
+  sessionDone = {};
+  wo.exercises.forEach(ex=>{
+    sessionSets[ex.id] = Array.from({length:ex.sets}, ()=>({w:'',r:ex.reps,done:false}));
+    sessionDone[ex.id] = false;
+  });
+
+  document.getElementById('ws_title').textContent = wo.name||'Antrenman';
+  document.getElementById('ws_sub').textContent   = progName;
+  renderSessionExercises(wo, wo.rest||90);
+  updateWsProgress(wo);
+  openModal('mWorkout');
+
+  if(S.workoutTimer) clearInterval(S.workoutTimer);
+  S.workoutTimer = setInterval(updateActiveTimer, 1000);
+  const bar = document.getElementById('activeBar');
+  bar.style.display = 'flex';
+  document.getElementById('abTitle').textContent = wo.name||'Antrenman devam ediyor';
+}
+
+function renderSessionExercises(wo, restSecs){
+  const cont = document.getElementById('ws_exercises');
+  cont.innerHTML = wo.exercises.map(exConf=>{
+    const ex   = EXERCISES.find(e=>e.id===exConf.id);
+    const sets = sessionSets[exConf.id]||[];
+    const done = sessionDone[exConf.id];
+    const sugg = getProgressionSuggestion(exConf.id);
+    return `<div class="ex-card${done?' done':''}" id="exc_${exConf.id}">
+      <div class="ec-head">
+        <div class="ec-name">
+          ${ex?.emoji} ${ex?.name||exConf.id}
+          ${done?'<div class="done-badge">TAMAM</div>':''}
+        </div>
+        <button onclick="addSessionSet('${exConf.id}')" style="font-size:11px;background:var(--bg3);border:1px solid var(--line2);color:var(--text2);border-radius:6px;padding:4px 9px;cursor:pointer;font-family:var(--fb)">+ Set</button>
+      </div>
+      <div class="ec-body">
+        ${sugg?`<div style="font-size:11px;color:var(--accent);background:rgba(0,245,196,.06);border:1px solid rgba(0,245,196,.12);border-radius:7px;padding:7px 10px;margin-bottom:8px">📈 ${sugg}</div>`:''}
+        <div class="set-labels"><div class="slbl">#</div><div class="slbl">Ağırlık</div><div class="slbl">Tekrar</div><div class="slbl">✓</div></div>
+        <div id="sr_${exConf.id}">
+          ${sets.map((s,si)=>sessionSetRow(exConf.id,si,s,restSecs)).join('')}
+        </div>
+        <button class="addset-btn" onclick="addSessionSet('${exConf.id}')">+ Set Ekle</button>
+        <button class="ex-complete-btn${done?' on':''}" id="ecb_${exConf.id}" onclick="completeEx('${exConf.id}')">
+          ${done?'✓ Hareket Tamamlandı':'⬆ Hareketi Tamamla'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function sessionSetRow(exId, si, s, restSecs){
+  return `<div class="set-row" id="srow_${exId}_${si}">
+    <div class="snum">${si+1}</div>
+    <input class="sinput" type="number" value="${s.w}" placeholder="kg" onchange="updSet('${exId}',${si},'w',this.value)">
+    <input class="sinput" type="text"   value="${s.r}" placeholder="tek" onchange="updSet('${exId}',${si},'r',this.value)">
+    <button class="sdone${s.done?' on':''}" id="sb_${exId}_${si}" onclick="toggleSet('${exId}',${si},${restSecs})">✓</button>
+  </div>`;
+}
+
+function updSet(exId, si, field, val){ sessionSets[exId][si][field] = val; }
+
+function toggleSet(exId, si, restSecs){
+  sessionSets[exId][si].done = !sessionSets[exId][si].done;
+  const btn = document.getElementById(`sb_${exId}_${si}`);
+  btn.classList.toggle('on', sessionSets[exId][si].done);
+  if(sessionSets[exId][si].done){
+    startRestTimer(restSecs||90);
+    // auto complete if all done
+    if(sessionSets[exId].every(s=>s.done)) completeEx(exId);
+  }
+  updateWsProgress(S.activeWorkout);
+}
+
+function addSessionSet(exId){
+  const sets = sessionSets[exId];
+  const last = sets[sets.length-1]||{w:'',r:'10',done:false};
+  const si   = sets.length;
+  sets.push({w:last.w, r:last.r, done:false});
+  const cont = document.getElementById(`sr_${exId}`);
+  const rest = S.activeWorkout?.rest||90;
+  const tmp  = document.createElement('div');
+  tmp.innerHTML = sessionSetRow(exId, si, sets[si], rest);
+  cont.appendChild(tmp.firstChild);
+}
+
+function completeEx(exId){
+  sessionDone[exId] = !sessionDone[exId];
+  const card = document.getElementById(`exc_${exId}`);
+  const btn  = document.getElementById(`ecb_${exId}`);
+  if(sessionDone[exId]){
+    card.classList.add('done');
+    btn.classList.add('on');
+    btn.textContent = '✓ Hareket Tamamlandı';
+    sessionSets[exId].forEach((s,si)=>{ s.done=true; document.getElementById(`sb_${exId}_${si}`)?.classList.add('on'); });
+    // scroll to next
+    const wo  = S.activeWorkout;
+    const idx = wo.exercises.findIndex(e=>e.id===exId);
+    const nxt = wo.exercises[idx+1];
+    if(nxt) setTimeout(()=>document.getElementById(`exc_${nxt.id}`)?.scrollIntoView({behavior:'smooth',block:'start'}),300);
+    // update badge
+    const head = card.querySelector('.ec-name');
+    if(!head.querySelector('.done-badge')){
+      const b = document.createElement('div'); b.className='done-badge'; b.textContent='TAMAM'; head.appendChild(b);
+    }
+  } else {
+    card.classList.remove('done');
+    btn.classList.remove('on');
+    btn.textContent = '⬆ Hareketi Tamamla';
+    card.querySelector('.done-badge')?.remove();
+  }
+  updateWsProgress(S.activeWorkout);
+}
+
+function updateWsProgress(wo){
+  if(!wo) return;
+  const total = wo.exercises.length;
+  const done  = wo.exercises.filter(e=>sessionDone[e.id]).length;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  document.getElementById('ws_pct').textContent  = pct+'%';
+  document.getElementById('ws_frac').textContent = `${done}/${total}`;
+  document.getElementById('ws_fill').style.width  = pct+'%';
+  document.getElementById('ws_dots').innerHTML = wo.exercises.map((e,i)=>{
+    const d = sessionDone[e.id];
+    const c = !d && wo.exercises.slice(0,i).every(prev=>sessionDone[prev.id]);
+    return `<div class="ws-dot${d?' done':c?' cur':''}"></div>`;
+  }).join('');
+  if(pct===100) document.getElementById('abTitle').textContent = '🔥 Tüm hareketler tamam!';
+}
+
+function openActiveWorkout(){ if(S.activeWorkout) openModal('mWorkout'); }
+
+function updateActiveTimer(){
+  const el = Math.floor((Date.now()-S.workoutStartTime)/1000);
+  const m  = Math.floor(el/60).toString().padStart(2,'0');
+  const s  = (el%60).toString().padStart(2,'0');
+  document.getElementById('abTimer').textContent = `${m}:${s}`;
+}
+
+// ── Rest Timer ──
+function startRestTimer(secs){
+  if(restTimer) clearInterval(restTimer);
+  restTotal = secs; restRemaining = secs;
+  updateRestUI();
+  document.getElementById('restOverlay').classList.add('show');
+  restTimer = setInterval(()=>{
+    restRemaining--;
+    updateRestUI();
+    if(restRemaining<=0){ clearInterval(restTimer); skipRest(); }
+  },1000);
+}
+
+function updateRestUI(){
+  const ring = document.getElementById('restRing');
+  const circ = 439.8;
+  const offset = circ - (restRemaining/restTotal)*circ;
+  ring.style.strokeDashoffset = offset;
+  document.getElementById('restNum').textContent = restRemaining;
+  document.getElementById('restMsg').textContent = restRemaining>0 ? 'Bir sonraki set için hazırlan' : 'Hazırsın! 💪';
+}
+
+function skipRest(){
+  if(restTimer){ clearInterval(restTimer); restTimer=null; }
+  document.getElementById('restOverlay').classList.remove('show');
+}
+
+// ── Finish Workout ──
+function finishWorkout(){
+  if(!confirm('Antrenmanı bitirmek istiyor musun?')) return;
+  const elapsed = Math.floor((Date.now()-S.workoutStartTime)/1000/60);
+  clearInterval(S.workoutTimer); S.workoutTimer = null;
+  document.getElementById('activeBar').style.display = 'none';
+  if(restTimer){ clearInterval(restTimer); document.getElementById('restOverlay').classList.remove('show'); }
+
+  const wo  = S.activeWorkout;
+  const log = {
+    id: 'l'+Date.now(), date: new Date().toISOString(),
+    name: wo.name||'Antrenman', duration: elapsed,
+    exercises: wo.exercises.map(exConf=>({
+      id: exConf.id,
+      sets: sessionSets[exConf.id]||[]
+    }))
+  };
+  S.logs.push(log);
+
+  // PR check
+  const newPRs = [];
+  log.exercises.forEach(ex=>{
+    ex.sets.forEach(s=>{
+      const w = +s.w; const r = +s.r;
+      if(!w||!r) return;
+      const est = est1rm(w,r);
+      const cur = S.records[ex.id];
+      if(!cur || est > cur.est1rm){
+        S.records[ex.id] = {weight:w, reps:r, date:log.date, est1rm:est};
+        newPRs.push(ex.id);
+      }
+    });
+  });
+
+  S.activeWorkout = null;
+  save();
+  closeModal('mWorkout');
+  showSummary(log, elapsed, newPRs);
+}
+
+function showSummary(log, mins, newPRs){
+  const vol = log.exercises.reduce((a,ex)=>a+ex.sets.reduce((b,s)=>(+s.w||0)*(+s.r||0)+b,0),0);
+  const sets = log.exercises.reduce((a,ex)=>a+ex.sets.length,0);
+  document.getElementById('sum_meta').textContent = `${fmtDate(log.date)} · ${mins} dakika`;
+  document.getElementById('sum_stats').innerHTML = `
+    <div class="pr-box"><div class="pr-box-lbl">Toplam Hacim</div><div class="pr-box-val">${vol}</div><div class="pr-box-sub">kg</div></div>
+    <div class="pr-box"><div class="pr-box-lbl">Set Sayısı</div><div class="pr-box-val">${sets}</div><div class="pr-box-sub">set</div></div>
+    <div class="pr-box"><div class="pr-box-lbl">Hareket</div><div class="pr-box-val">${log.exercises.length}</div><div class="pr-box-sub">tane</div></div>
+    <div class="pr-box"><div class="pr-box-lbl">Süre</div><div class="pr-box-val">${mins}</div><div class="pr-box-sub">dakika</div></div>`;
+
+  if(newPRs.length){
+    document.getElementById('sum_newprs').innerHTML = `<div style="background:rgba(255,217,61,.08);border:1px solid rgba(255,217,61,.2);border-radius:12px;padding:14px">
+      <div style="font-family:var(--fm);font-size:11px;color:var(--accent4);letter-spacing:1px;margin-bottom:8px">🏆 YENİ REKORLAR</div>
+      ${newPRs.map(id=>{const ex=EXERCISES.find(e=>e.id===id);const r=S.records[id];return`<div style="font-size:13px;color:var(--text);padding:3px 0">${ex?.name}: <b style="color:var(--accent4)">${r.weight}kg × ${r.reps} (${r.est1rm}kg 1RM)</b></div>`;}).join('')}
+    </div>`;
+  } else { document.getElementById('sum_newprs').innerHTML=''; }
+
+  // Next session suggestions
+  const suggestions = log.exercises.slice(0,3).map(ex=>{
+    return getProgressionSuggestion(ex.id);
+  }).filter(Boolean);
+  if(suggestions.length){
+    document.getElementById('sum_suggestions').innerHTML = `<div style="background:rgba(0,245,196,.05);border:1px solid rgba(0,245,196,.15);border-radius:12px;padding:14px">
+      <div style="font-family:var(--fm);font-size:11px;color:var(--accent);letter-spacing:1px;margin-bottom:8px">📈 SONRAKI ANTRENMAN ÖNERİLERİ</div>
+      ${suggestions.map(s=>`<div style="font-size:13px;color:var(--text);padding:3px 0">${s}</div>`).join('')}
+    </div>`;
+  } else { document.getElementById('sum_suggestions').innerHTML=''; }
+
+  openModal('mSummary');
+  renderHome();
+}
+
+function closeSummary(){ closeModal('mSummary'); toast('Harika antrenman! 🔥','ok'); }
+
+// ════ EXERCISES ════
+function renderExercises(){
+  const cats = ['Tümü',...new Set(EXERCISES.map(e=>e.cat))];
+  document.getElementById('exFilters').innerHTML = cats.map(c=>`<div class="fchip${exFilter===c?' on':''}" onclick="setExFilter('${c}')">${c}</div>`).join('');
+  filterEx();
+}
+function setExFilter(c){ exFilter=c; renderExercises(); }
+function filterEx(){
+  const q = (document.getElementById('exSearch')?.value||'').toLowerCase();
+  const filtered = EXERCISES.filter(e=>{
+    const mc = exFilter==='Tümü'||e.cat===exFilter;
+    const mq = !q||e.name.toLowerCase().includes(q)||e.cat.toLowerCase().includes(q)||e.target.toLowerCase().includes(q);
+    return mc&&mq;
+  });
+  const diffLabel = ['','Kolay','Orta','Zor'];
+  const diffClass = ['','d1','d2','d3'];
+  document.getElementById('exList').innerHTML = filtered.map(ex=>`
+    <div class="ex-item" onclick="openExDetail('${ex.id}')">
+      <div class="ex-icon" style="background:var(--bg${ex.diff+1})">${ex.emoji}</div>
+      <div class="ex-info">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-tags">
+          <div class="etag">${ex.cat}</div>
+          <div class="etag">${ex.equip}</div>
+          <div class="etag m">${ex.target.split(',')[0].trim()}</div>
+          <div class="etag ${diffClass[ex.diff]}">${diffLabel[ex.diff]}</div>
+        </div>
+      </div>
+      <div style="color:var(--text3);font-size:18px">›</div>
+    </div>`).join('');
+}
+
+function openExDetail(exId){
+  const ex = EXERCISES.find(e=>e.id===exId);
+  if(!ex) return;
+  document.getElementById('exd_name').textContent   = `${ex.emoji} ${ex.name}`;
+  document.getElementById('exd_tags').innerHTML = `<div class="etag">${ex.cat}</div><div class="etag">${ex.equip}</div>`;
+  document.getElementById('exd_desc').textContent   = ex.desc;
+  document.getElementById('exd_target').textContent = ex.target;
+  document.getElementById('exd_sec').textContent    = ex.sec;
+  // show progression if we have data
+  const sugg = getProgressionSuggestion(exId);
+  const logs = getExLogs(exId);
+  let progHtml = '';
+  if(logs.length){
+    const maxW = Math.max(...logs.flatMap(l=>l.sets.map(s=>+s.w||0)));
+    const r = S.records[exId];
+    progHtml = `<div style="background:var(--bg2);border-radius:12px;padding:14px">
+      <div style="font-family:var(--fm);font-size:11px;color:var(--text2);letter-spacing:.5px;margin-bottom:10px">KİŞİSEL VERİLER</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><div style="font-size:10px;color:var(--text3);font-family:var(--fm)">MAX AĞIRLIK</div><div style="font-family:var(--fd);font-size:22px;color:var(--accent)">${maxW} kg</div></div>
+        ${r?`<div><div style="font-size:10px;color:var(--text3);font-family:var(--fm)">EST. 1RM</div><div style="font-family:var(--fd);font-size:22px;color:var(--accent2)">${r.est1rm} kg</div></div>`:''}
+      </div>
+      ${sugg?`<div style="font-size:12px;color:var(--accent);margin-top:10px;padding:8px 10px;background:rgba(0,245,196,.06);border-radius:8px">📈 ${sugg}</div>`:''}
+    </div>`;
+  }
+  document.getElementById('exd_progression').innerHTML = progHtml;
+  openModal('mExDetail');
+}
+
+// ════ PROGRESS ════
+function prTab(view, el){
+  prView = view;
+  document.querySelectorAll('.pr-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pv-progress').style.display = view==='progress'?'block':'none';
+  document.getElementById('pv-records').style.display  = view==='records'?'block':'none';
+  document.getElementById('pv-fatigue').style.display  = view==='fatigue'?'block':'none';
+  if(view==='progress') renderCharts();
+  if(view==='records')  renderRecords();
+  if(view==='fatigue')  renderFatigue();
+}
+
+function renderProgress(){
+  // populate exercise selector
+  const select = document.getElementById('chartExSelect');
+  const exIds  = [...new Set(S.logs.flatMap(l=>l.exercises.map(e=>e.id)))];
+  select.innerHTML = '<option value="">Hareket seç...</option>' +
+    exIds.map(id=>{ const ex=EXERCISES.find(e=>e.id===id); return`<option value="${id}">${ex?.name||id}</option>`; }).join('');
+  if(exIds.length) select.value = exIds[0];
+  renderCharts();
+  if(prView==='records') renderRecords();
+  if(prView==='fatigue') renderFatigue();
+}
+
+let weightChartObj = null, volChartObj = null;
+
+function renderCharts(){
+  const exId = document.getElementById('chartExSelect')?.value;
+  if(!exId){ clearCharts(); return; }
+  const logs = getExLogs(exId);
+  if(!logs.length){ clearCharts(); return; }
+
+  const labels = logs.map(l=>fmtDate(l.date));
+  const weights = logs.map(l=>Math.max(...l.sets.map(s=>+s.w||0)));
+  const volumes = logs.map(l=>l.sets.reduce((a,s)=>(+s.w||0)*(+s.r||0)+a,0));
+
+  // stats
+  const maxW  = Math.max(...weights);
+  const totV  = volumes.reduce((a,v)=>a+v,0);
+  const r     = S.records[exId];
+  document.getElementById('pr1rm').textContent    = r ? r.est1rm+' kg' : '—';
+  document.getElementById('prMaxW').textContent   = maxW+'';
+  document.getElementById('prTotVol').textContent = totV+'';
+  document.getElementById('prSessions').textContent = logs.length+'';
+
+  drawChart('weightChart', labels, weights, 'rgb(0,245,196)', weightChartObj, obj=>weightChartObj=obj);
+  drawChart('volChart',    labels, volumes,  'rgb(124,108,255)', volChartObj, obj=>volChartObj=obj);
+}
+
+function clearCharts(){
+  document.getElementById('pr1rm').textContent = document.getElementById('prMaxW').textContent =
+  document.getElementById('prTotVol').textContent = document.getElementById('prSessions').textContent = '—';
+}
+
+function drawChart(canvasId, labels, data, color, existing, setter){
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  if(existing){ existing.destroy(); }
+
+  // manual mini chart (no external lib needed)
+  const W = canvas.offsetWidth||300;
+  const H = 160;
+  canvas.width  = W * window.devicePixelRatio;
+  canvas.height = H * window.devicePixelRatio;
+  canvas.style.width  = W+'px';
+  canvas.style.height = H+'px';
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+  const pad = {top:20,right:10,bottom:30,left:40};
+  const cw  = W - pad.left - pad.right;
+  const ch  = H - pad.top  - pad.bottom;
+
+  ctx.clearRect(0,0,W,H);
+
+  if(!data.length) return;
+  const minV = Math.min(...data)*0.9;
+  const maxV = Math.max(...data)*1.05 || 1;
+
+  const xStep = data.length > 1 ? cw/(data.length-1) : cw;
+  const pts   = data.map((v,i)=>({
+    x: pad.left + (data.length>1?i*xStep:cw/2),
+    y: pad.top  + ch - ((v-minV)/(maxV-minV))*ch
+  }));
+
+  // grid lines
+  ctx.strokeStyle='rgba(255,255,255,0.05)';
+  ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y = pad.top + ch*(i/4);
+    ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(pad.left+cw,y); ctx.stroke();
+  }
+
+  // area fill
+  const grad = ctx.createLinearGradient(0,pad.top,0,pad.top+ch);
+  grad.addColorStop(0, color.replace('rgb','rgba').replace(')',',0.3)'));
+  grad.addColorStop(1, color.replace('rgb','rgba').replace(')',',0.01)'));
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pad.top+ch);
+  pts.forEach(p=>ctx.lineTo(p.x,p.y));
+  ctx.lineTo(pts[pts.length-1].x, pad.top+ch);
+  ctx.closePath();
+  ctx.fillStyle=grad;
+  ctx.fill();
+
+  // line
+  ctx.beginPath();
+  ctx.strokeStyle=color;
+  ctx.lineWidth=2;
+  ctx.lineJoin='round';
+  pts.forEach((p,i)=>i===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y));
+  ctx.stroke();
+
+  // dots
+  pts.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,4,0,Math.PI*2);
+    ctx.fillStyle=color;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,2.5,0,Math.PI*2);
+    ctx.fillStyle='#050508';
+    ctx.fill();
+  });
+
+  // x labels (first, mid, last)
+  ctx.fillStyle='rgba(136,136,170,0.7)';
+  ctx.font=`10px 'IBM Plex Mono'`;
+  ctx.textAlign='center';
+  [0, Math.floor(labels.length/2), labels.length-1].filter((v,i,a)=>a.indexOf(v)===i).forEach(i=>{
+    if(labels[i]) ctx.fillText(labels[i], pts[i].x, H-8);
+  });
+
+  // y labels
+  ctx.textAlign='right';
+  [0,.5,1].forEach(t=>{
+    const val = minV + t*(maxV-minV);
+    const y   = pad.top + ch - t*ch;
+    ctx.fillText(Math.round(val), pad.left-5, y+3);
+  });
+
+  setter({destroy:()=>{}}); // mock destroy
+}
+
+function renderRecords(){
+  const cont = document.getElementById('recordsList');
+  const entries = Object.entries(S.records).map(([exId,rec])=>({exId,...rec}));
+  entries.sort((a,b)=>b.est1rm-a.est1rm);
+  if(!entries.length){
+    cont.innerHTML='<div class="empty"><div class="empty-ico">🏆</div><div class="empty-t">Rekor Yok</div><div class="empty-d">Antrenman yap ve rekorlarını kır!</div></div>'; return;
+  }
+  cont.innerHTML = entries.map(r=>{
+    const ex = EXERCISES.find(e=>e.id===r.exId);
+    return `<div class="record-item">
+      <div>
+        <div class="ri-name">${ex?.emoji||'💪'} ${ex?.name||r.exId}</div>
+        <div class="ri-meta">${fmtDate(r.date)} · ${r.reps} tekrar</div>
+      </div>
+      <div>
+        <div class="ri-pr">${r.weight}<span style="font-size:12px;color:var(--text2)"> kg</span></div>
+        <div style="font-size:11px;color:var(--accent2);text-align:right;font-family:var(--fm)">${r.est1rm} 1RM</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderFatigue(){
+  // Muscle group fatigue
+  const now    = new Date();
+  const wStart = new Date(now); wStart.setDate(now.getDate()-6); wStart.setHours(0,0,0,0);
+  const weekLogs = S.logs.filter(l=>new Date(l.date)>=wStart);
+
+  const catMap = {'Göğüs':'Göğüs','Sırt':'Sırt','Omuz':'Omuz','Biseps':'Kol','Triseps':'Kol','Quadriceps':'Bacak','Hamstrings':'Bacak','Glutes':'Bacak','Calves':'Bacak','Abs':'Core','Kardio':'Kardio'};
+  const load   = {};
+  weekLogs.forEach(log=>{
+    log.exercises?.forEach(ex=>{
+      const exInfo = EXERCISES.find(e=>e.id===ex.id);
+      if(!exInfo) return;
+      const g = catMap[exInfo.cat]||exInfo.cat;
+      const v = ex.sets.reduce((a,s)=>(+s.w||0)*(+s.r||0)+a,0);
+      load[g] = (load[g]||0)+v;
+    });
+  });
+
+  const maxLoad = Math.max(...Object.values(load),1);
+  const groups  = Object.entries(load).sort((a,b)=>b[1]-a[1]);
+
+  const cont = document.getElementById('fatigueContent');
+  if(!groups.length){
+    cont.innerHTML='<div class="empty" style="padding:30px 20px"><div class="empty-ico">😴</div><div class="empty-t">Veri Yok</div></div>'; 
+  } else {
+    cont.innerHTML = `<div class="fatigue-bar-wrap">${groups.map(([g,v])=>{
+      const pct  = Math.round(v/maxLoad*100);
+      const col  = pct>80?'var(--accent3)':pct>50?'var(--accent4)':'var(--accent)';
+      return `<div>
+        <div class="fb-label"><span class="fb-muscle">${g}</span><span class="fb-pct">${pct}%</span></div>
+        <div class="fb-track"><div class="fb-fill" style="width:${pct}%;background:${col}"></div></div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  // Plateau
+  const platCont = document.getElementById('plateauContent');
+  const exIds = [...new Set(S.logs.flatMap(l=>l.exercises.map(e=>e.id)))];
+  const plateaus = exIds.map(id=>detectPlateau(id)).filter(Boolean);
+  platCont.innerHTML = plateaus.length
+    ? plateaus.map(p=>`<div class="intel-item" style="margin-bottom:8px"><div class="intel-dot warn"></div><div class="intel-text">${p}</div></div>`).join('')
+    : `<div style="font-size:13px;color:var(--text2);padding:8px 0">✓ Plateau tespit edilmedi</div>`;
+
+  // Deload
+  const deload = checkDeload();
+  document.getElementById('deloadContent').innerHTML = deload
+    ? `<div class="intel-item"><div class="intel-dot alert"></div><div class="intel-text">${deload}</div></div>`
+    : `<div style="font-size:13px;color:var(--text2);padding:8px 0">✓ Deload gerekmiyor</div>`;
+}
+
+// ════ PROFILE ════
+function renderProfile(){
+  document.getElementById('profName').textContent  = S.profile.name||'Atlet';
+  document.getElementById('profLevel').textContent = (S.profile.level||'beginner').toUpperCase();
+  const total  = S.logs.length;
+  const wStart = new Date(); wStart.setDate(wStart.getDate()-((wStart.getDay()+6)%7)); wStart.setHours(0,0,0,0);
+  const weeks  = Math.ceil((Date.now()-new Date(S.profile.since))/(7*24*3600*1000));
+  const prs    = Object.keys(S.records).length;
+  document.getElementById('ps0').textContent = total;
+  document.getElementById('ps1').textContent = weeks;
+  document.getElementById('ps2').textContent = prs;
+}
+
+function openEditProfile(){
+  document.getElementById('pf_name').value   = S.profile.name||'';
+  document.getElementById('pf_age').value    = S.profile.age||'';
+  document.getElementById('pf_height').value = S.profile.height||'';
+  document.getElementById('pf_weight').value = S.profile.weight||'';
+  document.getElementById('pf_level').value  = S.profile.level||'beginner';
+  document.getElementById('pf_goal').value   = S.profile.goal||'hypertrophy';
+  openModal('mProfile');
+}
+
+function saveProfile(){
+  S.profile = {
+    ...S.profile,
+    name:   document.getElementById('pf_name').value.trim()||'Atlet',
+    age:    +document.getElementById('pf_age').value||25,
+    height: +document.getElementById('pf_height').value||175,
+    weight: +document.getElementById('pf_weight').value||75,
+    level:  document.getElementById('pf_level').value,
+    goal:   document.getElementById('pf_goal').value,
+  };
+  save(); closeModal('mProfile'); renderProfile(); toast('Profil kaydedildi!','ok');
+}
+
+// ════ NOTIFICATIONS ════
+function openNotif(){
+  document.getElementById('notifSwitch').className = 'tswitch'+(S.notifications.enabled?' on':'');
+  document.getElementById('notifTime').value = S.notifications.time||'20:00';
+  openModal('mNotif');
+}
+function toggleNotif(){
+  S.notifications.enabled = !S.notifications.enabled;
+  document.getElementById('notifSwitch').className = 'tswitch'+(S.notifications.enabled?' on':'');
+  if(S.notifications.enabled) Notification.requestPermission().then(p=>{ if(p!=='granted'){ S.notifications.enabled=false; document.getElementById('notifSwitch').className='tswitch'; toast('Bildirim izni verilmedi'); }});
+}
+function saveNotif(){
+  S.notifications.time = document.getElementById('notifTime').value;
+  save(); closeModal('mNotif'); toast('Bildirim ayarları kaydedildi!','ok');
+  scheduleNotifications();
+}
+function scheduleNotifications(){
+  if(!S.notifications.enabled||Notification.permission!=='granted') return;
+  const prog = S.programs.find(p=>p.id===S.activeProgram);
+  if(!prog) return;
+  const now  = new Date();
+  const tmr  = new Date(now); tmr.setDate(now.getDate()+1);
+  const tIdx = (tmr.getDay()+6)%7;
+  if(prog.workoutDays?.includes(tIdx)){
+    const wo = prog.workouts?.[tIdx];
+    const [h,m] = (S.notifications.time||'20:00').split(':');
+    const nt = new Date(now); nt.setHours(+h,+m,0,0);
+    if(nt>now) setTimeout(()=>new Notification('TrainIQ 💪',{body:`Yarın ${wo?.name||'antrenman'} günün! Hazır mısın?`}), nt-now);
+  }
+}
+
+// ════ DATA EXPORT / CLEAR ════
+function exportData(){
+  const blob = new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='trainiq-backup.json'; a.click();
+  toast('Veriler dışa aktarıldı!','ok');
+}
+function clearAllData(){
+  if(!confirm('TÜM veriler silinecek! Emin misin?')) return;
+  localStorage.removeItem(KEY); location.reload();
+}
+
+// ════ INIT ════
+window.addEventListener('load',()=>{
+  load();
+
+  // Set initial history state so back button has somewhere to go
+  history.replaceState({ page: 'pg-home' }, '', '#pg-home');
+
+  setTimeout(()=>{
+    document.getElementById('splash').style.opacity='0';
+    setTimeout(()=>{
+      document.getElementById('splash').style.display='none';
+      document.getElementById('app').classList.add('show');
+      renderHome();
+      renderExercises();
+      if(S.notifications.enabled) scheduleNotifications();
+    },600);
+  },2000);
+});
+</script>
+</body>
+</html>
